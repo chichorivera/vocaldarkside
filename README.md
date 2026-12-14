@@ -2,6 +2,17 @@
 
 Plugin de voz todo en uno (AU / VST3) hecho con JUCE 8.
 
+![VocalDarkSide en el preset "Gilmour – Comfortably Numb (coro)"](docs/screenshot.png)
+
+En la cabecera, la voz entra al prisma como una línea blanca y sale como seis haces de colores que
+ondulan con la señal procesada.
+
+## Descargar
+
+La versión compilada para Mac (AU + VST3 universales, Intel y Apple Silicon, macOS 10.13 o superior)
+está en **[Releases](https://github.com/chichorivera/vocaldarkside/releases/latest)** como
+`VocalDarkSide-mac.zip`. Para instalarla, mira [Instalar en Mac](#instalar-en-mac).
+
 **Cadena:** Input → EQ → Compresor → Tape/ADT → Echo y Plate en paralelo → Output
 
 | Sección | Controles |
@@ -48,6 +59,8 @@ cmake --build build --config Release
 JUCE se descarga solo. Si ya lo tienes, usa `-DJUCE_PATH=/ruta/a/JUCE`.
 
 ### Instalar en Mac
+Descomprime `VocalDarkSide-mac.zip` (el de Releases trae directamente `VocalDarkSide.component` y
+`VocalDarkSide.vst3`) y, en esa carpeta:
 ```bash
 cp -R VocalDarkSide.component ~/Library/Audio/Plug-Ins/Components/
 cp -R VocalDarkSide.vst3 ~/Library/Audio/Plug-Ins/VST3/
