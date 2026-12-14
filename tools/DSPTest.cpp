@@ -4,6 +4,7 @@
 #include "dsp/Doubler.h"
 #include "dsp/Console.h"
 #include "dsp/TapeMachine.h"
+#include "dsp/Compressor.h"
 #include <cstdio>
 
 namespace
@@ -180,6 +181,70 @@ int main()
         measure (70.0f, 100.0f, 0.3f, h2, h3, g);
         std::printf ("    transistor, drive 70: 2º %.1f dB, 3º %.1f dB\n", h2, h3);
         check (h3 > h2 && h2 < valveH2 - 20.0, "transistor: domina el 3º armónico (impar)");
+    }
+
+    //======================================================================== Compresor
+    std::printf ("\nCOMPRESSOR\n");
+    {
+        using Style = mv::Compressor::Style;
+        // Ganancia (dB) de la salida respecto de la entrada, por pico en una ventana [from, from+len)
+        auto gainDb = [] (const std::vector<float>& in, const std::vector<float>& out, int from, int len)
+        {
+            float pi = 0, po = 0;
+            for (int i = from; i < from + len; ++i) { pi = std::max (pi, std::abs (in[(size_t) i])); po = std::max (po, std::abs (out[(size_t) i])); }
+            return db (po / std::max (pi, 1e-9f));
+        };
+        auto make = [] (Style st, mv::Compressor& c) { c.prepare (fs); c.set (-24.0f, 4.0f, 10.0f, 120.0f, 6.0f, 0.0f, 100.0f, st); };
+
+        // 1) Golpe: silencio y luego un seno fuerte. ¿Cuánto se escapa el primer milisegundo?
+        const int onset = (int) (fs * 0.1), ms = (int) (fs / 1000);
+        std::vector<float> hit ((size_t) N, 0.0f);
+        { const auto s = sine (1000.0, 0.5f, N); for (int i = onset; i < N; ++i) hit[(size_t) i] = s[(size_t) i]; }
+        double overshoot[3], steady[3];
+        for (int st = 0; st < 3; ++st)
+        {
+            mv::Compressor c; make ((Style) st, c);
+            const auto out = run (hit, [&] (float* a, float* b, int n) { c.process (a, b, n); });
+            steady[st] = gainDb (hit, out, N - 50 * ms, 20 * ms);
+            overshoot[st] = gainDb (hit, out, onset + ms, ms) - steady[st];
+        }
+        std::printf ("    reducción estable: clean %.1f, opto %.1f, fet %.1f dB\n", steady[0], steady[1], steady[2]);
+        std::printf ("    escape en el 2º ms: clean %+.1f, opto %+.1f, fet %+.1f dB\n", overshoot[0], overshoot[1], overshoot[2]);
+        check (overshoot[2] < 1.5 && overshoot[0] > 3.0, "FET: ataque mucho más rápido que Clean");
+        check (std::abs (steady[1] - steady[0]) < 3.0 && std::abs (steady[2] - steady[0]) < 3.0,
+               "los tres estilos comprimen parecido en régimen estable");
+
+        // 2) Release: un golpe (corto o largo) y después señal baja. ¿Cuánto tarda en volver a 0 dB?
+        auto recovery = [&] (Style st, double burstSec)
+        {
+            const int burst = (int) (fs * burstSec), total = burst + (int) (fs * 6.0);
+            std::vector<float> x = sine (1000.0, 0.5f, total);
+            for (int i = burst; i < total; ++i) x[(size_t) i] *= 0.004f;   // -54 dBFS, bajo el umbral
+            mv::Compressor c; make (st, c);
+            const auto out = run (x, [&] (float* a, float* b, int n) { c.process (a, b, n); });
+            for (int w = burst; w + 5 * ms < total; w += 5 * ms)
+                if (gainDb (x, out, w, 5 * ms) > -1.0) return (w - burst) / fs * 1000.0;
+            return 6000.0;
+        };
+        const double relClean = recovery (Style::clean, 2.0), relOptoShort = recovery (Style::opto, 0.15),
+                     relOptoLong = recovery (Style::opto, 3.0);
+        std::printf ("    vuelta a -1 dB: clean %.0f ms, opto tras golpe corto %.0f ms, opto tras 3 s %.0f ms\n",
+                     relClean, relOptoShort, relOptoLong);
+        check (relOptoLong > 2.0 * relClean, "Opto: release más lento y suave que Clean");
+        check (relOptoLong > 1.5 * relOptoShort, "Opto: release que depende del programa (más largo tras comprimir mucho)");
+
+        // 3) Color: armónicos con un seno de 200 Hz comprimido
+        auto thd = [&] (Style st)
+        {
+            mv::Compressor c; c.prepare (fs); c.set (-24.0f, 4.0f, 30.0f, 300.0f, 6.0f, 0.0f, 100.0f, st);
+            const auto in = sine (200.0, 0.5f, N);
+            const auto out = run (in, [&] (float* a, float* b, int n) { c.process (a, b, n); });
+            const double f = amplitudeAt (out, 200.0, settle);
+            return db (std::hypot (amplitudeAt (out, 400.0, settle), amplitudeAt (out, 600.0, settle)) / f);
+        };
+        const double thdClean = thd (Style::clean), thdFet = thd (Style::fet);
+        std::printf ("    armónicos 2º+3º: clean %.1f dB, fet %.1f dB\n", thdClean, thdFet);
+        check (thdFet > thdClean + 10.0 && thdFet < -20.0, "FET: agrega armónicos (mordida) sin romper el sonido");
     }
 
     std::printf ("\n%s (%d fallas)\n", failures == 0 ? "TODO OK" : "HAY FALLAS", failures);

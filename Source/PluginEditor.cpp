@@ -73,7 +73,12 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     knob (compSection, compAttack,  "Attack",  0, 2);
     knob (compSection, compRelease, "Release", 1, 2);
     knob (compSection, compMakeup,  "Makeup",  2, 2);
-    knob (compSection, compMix,     "Mix",     1, 3);
+    knob (compSection, compMix,     "Mix",     2, 3);
+    {
+        auto style = std::make_unique<ChoiceButtons> (st, compType, "STYLE", compSection.accent);
+        compSection.add (style.get(), 0, 3, 2, 1);
+        owned.push_back (std::move (style));
+    }
 
     //------------------------------------------------------------------ Máquina de cinta
     tapeSection.setPowerToggle (addToggle (tapeSection, tapeOn, {}));
@@ -140,7 +145,11 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     const juce::Colour black (0xff1e1e1e), cream (0xffe9e1c9), white (0xfff4f4f4), silver (0xffc9c9c9);
     conSection.setFace  ({ juce::Colour (0xff4d5b64), juce::Colour (0xffece6d4), F::Finish::enamel,   F::KnobStyle::skirt,   black,  white });
     eqSection.setFace   ({ juce::Colour (0xff17171a), juce::Colour (0xffd6d6d6), F::Finish::anodized, F::KnobStyle::cap,     black,  white });
-    compSection.setFace ({ juce::Colour (0xffdcd3bc), juce::Colour (0xff2a251e), F::Finish::enamel,   F::KnobStyle::chicken, black,  white });
+    // El compresor cambia de placa según el estilo (ver timerCallback)
+    compFaces[0] = { juce::Colour (0xffdcd3bc), juce::Colour (0xff2a251e), F::Finish::enamel,   F::KnobStyle::chicken, black,  white };
+    compFaces[1] = { juce::Colour (0xff5f6468), juce::Colour (0xffefe8d6), F::Finish::enamel,   F::KnobStyle::skirt,   black,  white };
+    compFaces[2] = { juce::Colour (0xff1b1c1e), juce::Colour (0xffe0e0e0), F::Finish::brushed,  F::KnobStyle::skirt,   silver, juce::Colour (0xff1a1a1a) };
+    compSection.setFace (compFaces[0]);
     tapeSection.setFace ({ juce::Colour (0xffb8bbbf), juce::Colour (0xff1d1f23), F::Finish::brushed,  F::KnobStyle::skirt,   silver, juce::Colour (0xff1a1a1a) });
     chrSection.setFace  ({ juce::Colour (0xff2f4a3e), juce::Colour (0xffeee7d3), F::Finish::enamel,   F::KnobStyle::chicken, cream,  black });
     dblSection.setFace  ({ juce::Colour (0xff1c5a60), juce::Colour (0xfff0ede2), F::Finish::enamel,   F::KnobStyle::skirt,   silver, juce::Colour (0xff1a1a1a) });
@@ -276,6 +285,13 @@ void VocalDarkSideAudioProcessorEditor::timerCallback()
     static constexpr float ips[] { 7.5f, 15.0f, 30.0f };
     reels.update (running, ips[juce::jlimit (0, 2, (int) proc.apvts.getRawParameterValue (tapeSpeed)->load())], dt);
     spreadView->refresh();
+
+    const int compStyle = juce::jlimit (0, 2, (int) proc.apvts.getRawParameterValue (compType)->load());
+    if (compStyle != shownCompStyle)
+    {
+        shownCompStyle = compStyle;
+        compSection.setFace (compFaces[(size_t) compStyle]);
+    }
     inMeter.setPeak (proc.getInputPeak());
     outMeter.setPeak (proc.getOutputPeak());
 

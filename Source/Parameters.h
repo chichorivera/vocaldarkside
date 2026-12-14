@@ -47,6 +47,7 @@ namespace ParamID
     inline constexpr const char* compKnee    = "comp_knee";
     inline constexpr const char* compMakeup  = "comp_makeup";
     inline constexpr const char* compMix     = "comp_mix";
+    inline constexpr const char* compType    = "comp_type";    // 0 = Clean, 1 = Opto, 2 = FET
 
     // Carácter: saturación de cinta + ADT (doblaje artificial)
     inline constexpr const char* chrOn    = "chr_on";

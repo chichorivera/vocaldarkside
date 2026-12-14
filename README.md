@@ -24,7 +24,7 @@ en la mezcla se dobla y se manda al eco y a la placa.
 |---|---|
 | **Console** | Preamp y consola de época. **Drive** empuja la entrada contra la saturación (con la ganancia compensada); **Valve / TG** va de válvula (asimétrica, armónicos pares, cálida) a transistor (simétrica, impares, con mordida, como las consolas de Abbey Road de los 70); **Warmth** engorda graves y medios bajos y suaviza los agudos. Sobremuestreo 2x |
 | **EQ** | HPF 20–500 Hz (12 o 24 dB/oct), low shelf, lo-mid y hi-mid paramétricos con Q, "air" (high shelf) |
-| **Compressor** | Threshold, ratio, knee, attack, release, makeup, mix paralelo y medidor de reducción |
+| **Compressor** | Tres estilos: **Clean** (picos, transparente), **Opto** (detector RMS, ataque suave y release en dos etapas que se alarga cuanto más comprime) y **FET** (ataque de 20 µs a 0,8 ms, rodilla dura y armónicos que crecen con la compresión). Threshold, ratio, knee, attack, release, makeup, mix paralelo y VU de reducción |
 | **Tape** | Grabadora de cinta: velocidad 7.5 / 15 / 30 ips (cambia el head bump y cuántos agudos se pierden), **Drive** con pre/de-énfasis (los agudos saturan antes), **Bump** (realce de graves), **Wow** y **Flutter** (variaciones lentas y rápidas de velocidad) |
 | **Sat / ADT** | Saturación asimétrica y ADT: dos copias retrasadas que derivan lentamente, abiertas en estéreo (doblaje artificial al estilo Abbey Road) |
 | **Doubler** | Dos tomas extra de la voz: una unos cents más grave y otra más aguda, con retrasos distintos y una pequeña deriva. **Separación** en 0 no dobla nada; al subir, las voces aparecen al centro y se abren hasta quedar una a la izquierda y otra a la derecha. También Level, Detune (cents) y Delay. La voz original pasa sin latencia |
@@ -113,5 +113,5 @@ tools/                   pruebas offline
 ```
 
 ## Ideas para la próxima versión
-De-esser, detector RMS/opto en el compresor, oversampling en la saturación, interfaz escalable
+De-esser, oversampling en la saturación, interfaz escalable
 y medidores de entrada/salida en dB.

@@ -92,6 +92,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     layout.add (fParam (compKnee,    "Knee",      juce::NormalisableRange<float> (0.0f, 12.0f, 0.1f), 6.0f, dbText));
     layout.add (fParam (compMakeup,  "Makeup",    juce::NormalisableRange<float> (0.0f, 24.0f, 0.1f), 3.0f, dbText));
     layout.add (fParam (compMix,     "Comp Mix",  pct, 100.0f, pctText));
+    layout.add (std::make_unique<APC> (juce::ParameterID { compType, 1 }, "Comp Style",
+                                       juce::StringArray { "Clean", "Opto", "FET" }, 0));
 
     // Carácter
     layout.add (std::make_unique<APB> (juce::ParameterID { chrOn, 1 }, "Character On", false));
@@ -282,7 +284,8 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     {
         if (! wasCompOn) comp.reset();
         comp.set (p (compThresh), p (compRatio), p (compAttack), p (compRelease),
-                  p (compKnee), p (compMakeup), p (compMix));
+                  p (compKnee), p (compMakeup), p (compMix),
+                  (mv::Compressor::Style) juce::jlimit (0, 2, (int) p (compType)));
         comp.process (L, R, n);
     }
     wasCompOn = compActive;

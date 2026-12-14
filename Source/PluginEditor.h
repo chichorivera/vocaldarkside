@@ -46,6 +46,8 @@ private:
     Knob* delayTimeKnob = nullptr;
     DivisionCell* divisionCell = nullptr;
     VuMeter conVu { VuMeter::Mode::level, "OUTPUT" };
+    std::array<Faceplate, 3> compFaces;
+    int shownCompStyle = 0;
     VuMeter compVu { VuMeter::Mode::gainReduction, "GAIN REDUCTION" };
     TapeReels reels;
     uint32_t lastBlockCount = 0;

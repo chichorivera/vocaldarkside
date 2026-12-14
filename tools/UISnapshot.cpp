@@ -38,7 +38,7 @@ int main (int argc, char** argv)
     juce::ScopedJuceInitialiser_GUI gui;
     const juce::File outDir (argc > 1 ? argv[1] : "/tmp");
     VocalDarkSideAudioProcessor proc;
-    for (int prog : { 1, 16, 17 })
+    for (int prog : { 1, 12, 16, 17 })
     {
         proc.setCurrentProgram (prog);
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
