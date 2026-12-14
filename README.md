@@ -16,8 +16,14 @@ está en **[Releases](https://github.com/chichorivera/vocaldarkside/releases/lat
 `VocalDarkSide-mac.zip`. Para instalarla, mira [Instalar en Mac](#instalar-en-mac).
 
 Para Windows hay un VST3 de 64 bits, `VocalDarkSide-windows.zip`, compilado automáticamente pero todavía
-**sin probar en un DAW de Windows**. Descomprímelo y copia la carpeta `VocalDarkSide.vst3` a
-`C:\Program Files\Common Files\VST3`.
+**sin probar en un DAW de Windows**. Para instalarlo:
+
+1. Descomprime el zip. Trae `VocalDarkSide.vst3`, que en Windows es una carpeta (el formato estándar de VST3).
+2. Copia `VocalDarkSide.vst3` completo, sin abrirlo ni sacar nada de adentro, a `C:\Program Files\Common Files\VST3`
+   (Windows pedirá permiso de administrador).
+3. Abre el DAW y, si no lo detecta solo, haz un escaneo de plugins.
+
+No hace falta instalar el Visual C++ Redistributable: el runtime va incluido en el plugin.
 
 **Cadena:** Input → Console → EQ → Compresor → Tape → Sat/ADT → Doubler → Echo y Plate en paralelo → Output
 
