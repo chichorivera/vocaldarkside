@@ -1,28 +1,51 @@
 #pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
+#include <array>
 
+// Paleta del logo de VocalDarkSide: fondo negro, trazo blanco y los seis colores del haz de luz
 namespace Theme
 {
-    inline const juce::Colour bg        { 0xff0e1015 };
-    inline const juce::Colour panel     { 0xff171a22 };
-    inline const juce::Colour panelEdge { 0xff262b37 };
-    inline const juce::Colour text      { 0xffe8e2d4 };
-    inline const juce::Colour textDim   { 0xff8a8f9c };
-    inline const juce::Colour track     { 0xff2a2f3b };
-    inline const juce::Colour moon      { 0xfff1e6c8 };   // acento principal (crema)
+    inline const juce::Colour bg        { 0xff000000 };
+    inline const juce::Colour panel     { 0xff0b0b0d };
+    inline const juce::Colour panelEdge { 0xff222227 };
+    inline const juce::Colour text      { 0xfff4f4f4 };
+    inline const juce::Colour textDim   { 0xff8c8c94 };
+    inline const juce::Colour track     { 0xff222226 };
+    inline const juce::Colour light     { 0xffffffff };   // acento principal: el trazo blanco del prisma
 
-    // Un acento por sección
-    inline const juce::Colour eq     { 0xff7fb8e0 };
-    inline const juce::Colour comp   { 0xffe0a35c };
-    inline const juce::Colour chr    { 0xffd9786b };
-    inline const juce::Colour delay  { 0xff9bd17a };
-    inline const juce::Colour reverb { 0xffb39be0 };
+    // Espectro del logo, de arriba hacia abajo
+    inline const juce::Colour red    { 0xffe32f30 };
+    inline const juce::Colour orange { 0xfff47e27 };
+    inline const juce::Colour yellow { 0xffffd82f };
+    inline const juce::Colour green  { 0xff4ca64e };
+    inline const juce::Colour blue   { 0xff3077af };
+    inline const juce::Colour violet { 0xff644a93 };
+    inline const std::array<juce::Colour, 6> spectrum { red, orange, yellow, green, blue, violet };
+
+    // Un color del espectro por sección, en el orden de la cadena
+    inline const juce::Colour eq     = red;
+    inline const juce::Colour comp   = orange;
+    inline const juce::Colour chr    = yellow;
+    inline const juce::Colour delay  = green;
+    inline const juce::Colour reverb = blue.brighter (0.25f);
+
+    // Sans geométrica parecida a la del logo (Avenir Next en Mac, Segoe UI en Windows)
+    inline juce::Font brandFont (float height, bool bold = true)
+    {
+       #if JUCE_MAC
+        return juce::FontOptions ("Avenir Next", bold ? "Demi Bold" : "Medium", height);
+       #elif JUCE_WINDOWS
+        return juce::FontOptions ("Segoe UI", bold ? "Semibold" : "Regular", height);
+       #else
+        return juce::FontOptions (height, bold ? juce::Font::bold : juce::Font::plain);
+       #endif
+    }
 }
 
-class MoonLookAndFeel : public juce::LookAndFeel_V4
+class DarkSideLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
-    MoonLookAndFeel()
+    DarkSideLookAndFeel()
     {
         setColour (juce::ResizableWindow::backgroundColourId, Theme::bg);
         setColour (juce::Label::textColourId, Theme::text);
@@ -32,16 +55,16 @@ public:
         setColour (juce::ComboBox::backgroundColourId, Theme::panel.brighter (0.06f));
         setColour (juce::ComboBox::outlineColourId, Theme::panelEdge);
         setColour (juce::ComboBox::textColourId, Theme::text);
-        setColour (juce::ComboBox::arrowColourId, Theme::moon);
+        setColour (juce::ComboBox::arrowColourId, Theme::light);
         setColour (juce::PopupMenu::backgroundColourId, Theme::panel);
         setColour (juce::PopupMenu::textColourId, Theme::text);
-        setColour (juce::PopupMenu::highlightedBackgroundColourId, Theme::moon.withAlpha (0.2f));
-        setColour (juce::PopupMenu::highlightedTextColourId, Theme::moon);
-        setColour (juce::PopupMenu::headerTextColourId, Theme::moon);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, Theme::light.withAlpha (0.2f));
+        setColour (juce::PopupMenu::highlightedTextColourId, Theme::light);
+        setColour (juce::PopupMenu::headerTextColourId, Theme::light);
         setColour (juce::TextButton::buttonColourId, Theme::panel.brighter (0.06f));
-        setColour (juce::TextButton::buttonOnColourId, Theme::moon.withAlpha (0.25f));
+        setColour (juce::TextButton::buttonOnColourId, Theme::light.withAlpha (0.25f));
         setColour (juce::TextButton::textColourOffId, Theme::text);
-        setColour (juce::TextButton::textColourOnId, Theme::moon);
+        setColour (juce::TextButton::textColourOnId, Theme::light);
         setColour (juce::AlertWindow::backgroundColourId, Theme::panel);
         setColour (juce::AlertWindow::textColourId, Theme::text);
         setColour (juce::TextEditor::backgroundColourId, Theme::bg);
@@ -88,7 +111,7 @@ public:
         // Indicador
         juce::Path pointer;
         pointer.addRoundedRectangle (-1.25f, -bodyR + 2.0f, 2.5f, bodyR * 0.5f, 1.2f);
-        g.setColour (enabled ? Theme::moon : Theme::textDim);
+        g.setColour (enabled ? Theme::light : Theme::textDim);
         g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre));
     }
 
@@ -161,7 +184,7 @@ public:
         l->setColour (juce::Label::textColourId, Theme::textDim);
         l->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
         l->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
-        l->setColour (juce::Label::outlineWhenEditingColourId, Theme::moon);
+        l->setColour (juce::Label::outlineWhenEditingColourId, Theme::light);
         return l;
     }
 };

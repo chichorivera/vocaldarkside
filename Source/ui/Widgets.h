@@ -1,6 +1,6 @@
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
-#include "MoonLookAndFeel.h"
+#include "DarkSideLookAndFeel.h"
 
 using APVTS = juce::AudioProcessorValueTreeState;
 
@@ -127,7 +127,7 @@ public:
         g.fillRoundedRectangle (12.0f, 29.0f, 26.0f, 2.0f, 1.0f);
 
         g.setColour (Theme::text);
-        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        g.setFont (Theme::brandFont (14.0f).withExtraKerningFactor (0.06f));
         g.drawText (title, 12, 6, getWidth() - 60, 20, juce::Justification::centredLeft);
     }
 

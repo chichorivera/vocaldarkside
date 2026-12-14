@@ -1,6 +1,36 @@
-// Captura la interfaz del plugin a PNG (para revisar el diseño sin DAW)
+// Captura la interfaz del plugin a PNG (para revisar el diseño sin DAW).
+// Antes de cada captura pasa una voz sintética por el plugin para que la cabecera muestre la forma de onda.
 #include "../Source/PluginProcessor.h"
 #include <juce_gui_basics/juce_gui_basics.h>
+
+static void feedSyntheticVoice (VocalDarkSideAudioProcessor& proc, double seconds)
+{
+    constexpr double sr = 48000.0;
+    constexpr int block = 512;
+    proc.setPlayConfigDetails (2, 2, sr, block);
+    proc.prepareToPlay (sr, block);
+
+    juce::AudioBuffer<float> buf (2, block);
+    juce::MidiBuffer midi;
+    double t = 0.0;
+    for (int done = 0; done < (int) (seconds * sr); done += block)
+    {
+        for (int i = 0; i < block; ++i, t += 1.0 / sr)
+        {
+            // Vocal "a" a ~180 Hz con vibrato y sílabas de 3 Hz
+            const double f0 = 180.0 * (1.0 + 0.01 * std::sin (2.0 * juce::MathConstants<double>::pi * 5.5 * t));
+            const double ph = 2.0 * juce::MathConstants<double>::pi * f0 * t;
+            double v = 0.0;
+            for (int h = 1; h <= 12; ++h)
+                v += std::sin (ph * h) / (h * (h < 5 ? 1.0 : 2.0));
+            const double syll = std::pow (std::sin (juce::MathConstants<double>::pi * 3.0 * t), 2.0);
+            const float s = (float) (0.35 * v * syll);
+            buf.setSample (0, i, s);
+            buf.setSample (1, i, s);
+        }
+        proc.processBlock (buf, midi);
+    }
+}
 
 int main (int argc, char** argv)
 {
@@ -12,7 +42,8 @@ int main (int argc, char** argv)
         proc.setCurrentProgram (prog);
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
         ed->setVisible (true);
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (200);
+        feedSyntheticVoice (proc, 1.6);
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (60);   // pocos cuadros: así la onda no se vacía antes de la captura
         auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
         auto f = outDir.getChildFile ("ui_" + juce::String (prog) + ".png");
         f.deleteFile();

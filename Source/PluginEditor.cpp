@@ -4,8 +4,8 @@ using namespace ParamID;
 
 namespace
 {
-    constexpr int editorW = 1196, editorH = 462;
-    constexpr int headerH = 92;
+    constexpr int editorW = 1196, editorH = 486;
+    constexpr int headerH = 116;
 }
 
 Knob* VocalDarkSideAudioProcessorEditor::knob (Section& s, const char* id, const juce::String& title, int col, int row)
@@ -18,9 +18,10 @@ Knob* VocalDarkSideAudioProcessorEditor::knob (Section& s, const char* id, const
 }
 
 VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkSideAudioProcessor& p)
-    : AudioProcessorEditor (&p), proc (p)
+    : AudioProcessorEditor (&p), proc (p), prism (p.inScope, p.outScope)
 {
     setLookAndFeel (&lnf);
+    addAndMakeVisible (prism);   // primero, para quedar detrás de los controles de la cabecera
     auto& st = proc.apvts;
 
     auto addToggle = [this, &st] (Section& s, const char* id, const juce::String& text) -> Toggle*
@@ -96,8 +97,8 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
         addAndMakeVisible (s);
 
     //------------------------------------------------------------------ Cabecera
-    inKnob  = std::make_unique<Knob> (st, inGain,  "Input",  Theme::moon);
-    outKnob = std::make_unique<Knob> (st, outGain, "Output", Theme::moon);
+    inKnob  = std::make_unique<Knob> (st, inGain,  "Input",  Theme::light);
+    outKnob = std::make_unique<Knob> (st, outGain, "Output", Theme::light);
     addAndMakeVisible (*inKnob);
     addAndMakeVisible (*outKnob);
     addAndMakeVisible (inMeter);
@@ -231,26 +232,8 @@ void VocalDarkSideAudioProcessorEditor::timerCallback()
 //==============================================================================
 void VocalDarkSideAudioProcessorEditor::paint (juce::Graphics& g)
 {
+    // El isotipo, los haces y el nombre los dibuja PrismHeader
     g.fillAll (Theme::bg);
-
-    // Halo de "luna" detrás del título
-    g.setGradientFill (juce::ColourGradient (Theme::moon.withAlpha (0.10f), 46.0f, 44.0f,
-                                             Theme::moon.withAlpha (0.0f), 150.0f, 44.0f, true));
-    g.fillEllipse (-60.0f, -60.0f, 210.0f, 210.0f);
-    g.setColour (Theme::moon);
-    g.fillEllipse (22.0f, 22.0f, 46.0f, 46.0f);
-    g.setColour (Theme::bg);
-    g.fillEllipse (34.0f, 16.0f, 44.0f, 44.0f);   // creciente
-
-    g.setColour (Theme::text);
-    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
-    g.drawFittedText ("VOCALDARKSIDE", 84, 20, 206, 32, juce::Justification::centredLeft, 1, 0.75f);
-    g.setColour (Theme::textDim);
-    g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
-    g.drawText ("V O C A L   S T R I P", 86, 52, 200, 16, juce::Justification::centredLeft);
-
-    g.setColour (Theme::panelEdge);
-    g.drawHorizontalLine (headerH - 4, 14.0f, (float) getWidth() - 14.0f);
 
     g.setColour (Theme::textDim.withAlpha (0.6f));
     g.setFont (juce::FontOptions (10.5f));
@@ -261,7 +244,9 @@ void VocalDarkSideAudioProcessorEditor::paint (juce::Graphics& g)
 void VocalDarkSideAudioProcessorEditor::resized()
 {
     // Cabecera: navegador de presets al centro, entrada/salida a la derecha
-    auto header = juce::Rectangle<int> (300, 16, 520, 30);
+    prism.setBounds (0, 0, getWidth(), headerH);
+
+    auto header = juce::Rectangle<int> (PrismHeader::brandRight + 6, 16, 470, 30);
     prevButton.setBounds (header.removeFromLeft (30));
     header.removeFromLeft (6);
     deleteButton.setBounds (header.removeFromRight (74));
@@ -271,13 +256,13 @@ void VocalDarkSideAudioProcessorEditor::resized()
     nextButton.setBounds (header.removeFromRight (30));
     header.removeFromRight (6);
     presetBox.setBounds (header);
-    notesLabel.setBounds (300, 50, 560, 22);
+    notesLabel.setBounds (PrismHeader::brandRight + 6, 50, 540, 22);
 
     const int right = getWidth() - 16;
-    outMeter.setBounds (right - 10, 16, 10, 64);
-    outKnob->setBounds (right - 82, 8, 70, 80);
-    inMeter.setBounds (right - 98, 16, 10, 64);
-    inKnob->setBounds (right - 170, 8, 70, 80);
+    outMeter.setBounds (right - 10, 12, 10, 64);
+    outKnob->setBounds (right - 82, 2, 70, 80);
+    inMeter.setBounds (right - 98, 12, 10, 64);
+    inKnob->setBounds (right - 170, 2, 70, 80);
 
     // Secciones
     const int top = headerH + 4, h = getHeight() - top - 22;

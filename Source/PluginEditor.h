@@ -1,7 +1,8 @@
 #pragma once
 #include "PluginProcessor.h"
-#include "ui/MoonLookAndFeel.h"
+#include "ui/DarkSideLookAndFeel.h"
 #include "ui/Widgets.h"
+#include "ui/PrismHeader.h"
 
 class VocalDarkSideAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
@@ -21,9 +22,10 @@ private:
     Knob* knob (Section& s, const char* id, const juce::String& title, int col, int row);
 
     VocalDarkSideAudioProcessor& proc;
-    MoonLookAndFeel lnf;
+    DarkSideLookAndFeel lnf;
 
     // Cabecera
+    PrismHeader prism;
     juce::ComboBox presetBox;
     juce::TextButton prevButton { "<" }, nextButton { ">" }, saveButton { "GUARDAR" }, deleteButton { "BORRAR" };
     juce::Label notesLabel;

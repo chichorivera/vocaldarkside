@@ -6,6 +6,7 @@
 #include "dsp/Character.h"
 #include "dsp/EchoDelay.h"
 #include "dsp/PlateReverb.h"
+#include "dsp/ScopeTap.h"
 #include "presets/PresetManager.h"
 
 class VocalDarkSideAudioProcessor : public juce::AudioProcessor
@@ -45,6 +46,9 @@ public:
     float getGainReductionDb() noexcept { return comp.readAndResetGainReduction(); }
     float getOutputPeak() noexcept { return outPeak.exchange (0.0f); }
     float getInputPeak() noexcept { return inPeak.exchange (0.0f); }
+
+    // Formas de onda para la interfaz (entrada después de la ganancia de entrada, y salida final)
+    mv::ScopeTap inScope, outScope;
 
 private:
     float p (const char* id) const noexcept { return params.at (id)->load (std::memory_order_relaxed); }

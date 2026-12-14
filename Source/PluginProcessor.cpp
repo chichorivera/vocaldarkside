@@ -155,6 +155,8 @@ void VocalDarkSideAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     character.prepare (sampleRate, n);
     delay.prepare (sampleRate, n);
     reverb.prepare (sampleRate);
+    inScope.prepare (sampleRate);
+    outScope.prepare (sampleRate);
 
     for (auto* s : { &inGainSm, &outGainSm, &dlyMixSm, &revMixSm })
         s->reset (sampleRate, 0.03);
@@ -222,6 +224,7 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
         ip = std::max (ip, std::max (std::abs (L[i]), std::abs (R[i])));
     }
     inPeak.store (std::max (inPeak.load(), ip));
+    inScope.push (L, R, n);
 
     // 1) EQ
     if (on (eqOn))
@@ -318,6 +321,7 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
         op = std::max (op, std::max (std::abs (L[i]), std::abs (R[i])));
     }
     outPeak.store (std::max (outPeak.load(), op));
+    outScope.push (L, R, n);
 
     if (numOut >= 2)
     {
