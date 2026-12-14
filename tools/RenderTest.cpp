@@ -45,7 +45,7 @@ static juce::AudioBuffer<float> makeVoice (double fs, double seconds, double tai
 
 int main (int argc, char** argv)
 {
-    if (argc < 3) { std::printf ("uso: VocalDarkSideTest <VocalDarkSide.vst3> <dir salida>\n"); return 1; }
+    if (argc < 3) { std::printf ("uso: VocalDarkSideTest <VocalDarkSide.vst3> <dir salida> [voz.wav]\n"); return 1; }
     juce::ScopedJuceInitialiser_GUI gui;
 
     const juce::File outDir (argv[2]);
@@ -74,8 +74,25 @@ int main (int argc, char** argv)
 
     plugin->prepareToPlay (fs, block);
     auto voice = makeVoice (fs, 6.4, 5.0);
+    int voicedEnd = (int) (fs * 6.4);
+
+    // Opcional: usar una voz real (se suma a mono; debe estar a 48 kHz) y agregar 5 s de cola
+    const bool externalVoice = argc >= 4;
+    if (externalVoice)
+    {
+        juce::AudioFormatManager fm;
+        fm.registerBasicFormats();
+        std::unique_ptr<juce::AudioFormatReader> reader (fm.createReaderFor (juce::File (argv[3])));
+        if (reader == nullptr || std::abs (reader->sampleRate - fs) > 1.0) { std::printf ("No se pudo leer la voz (¿48 kHz?)\n"); return 1; }
+        voicedEnd = (int) reader->lengthInSamples;
+        juce::AudioBuffer<float> tmp ((int) reader->numChannels, voicedEnd);
+        reader->read (&tmp, 0, voicedEnd, 0, true, true);
+        voice.setSize (1, voicedEnd + (int) (fs * 5.0));
+        voice.clear();
+        for (int c = 0; c < tmp.getNumChannels(); ++c)
+            voice.addFrom (0, 0, tmp, c, 0, voicedEnd, 1.0f / (float) tmp.getNumChannels());
+    }
     const int total = voice.getNumSamples();
-    const int voicedEnd = (int) (fs * 6.4);
 
     juce::WavAudioFormat wav;
     bool allOk = true;
@@ -166,8 +183,8 @@ int main (int argc, char** argv)
         allOk &= diffs == 0;
     }
 
-    // Captura de la interfaz
-    for (int prog : { 1, 9 })
+    // Captura de la interfaz (solo con la voz sintética)
+    for (int prog : externalVoice ? std::initializer_list<int> {} : std::initializer_list<int> { 1, 9 })
     {
         plugin->setCurrentProgram (prog);
         if (auto* ed = plugin->createEditorIfNeeded())
