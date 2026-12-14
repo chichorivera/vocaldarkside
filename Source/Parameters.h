@@ -42,6 +42,13 @@ namespace ParamID
     inline constexpr const char* adtDepth = "adt_depth";
     inline constexpr const char* adtWidth = "adt_width";
 
+    // Doubler: dos voces desafinadas, de centradas (separación baja) a extremos L/R (máxima)
+    inline constexpr const char* dblOn     = "dbl_on";
+    inline constexpr const char* dblSep    = "dbl_sep";
+    inline constexpr const char* dblLevel  = "dbl_level";
+    inline constexpr const char* dblDetune = "dbl_detune";
+    inline constexpr const char* dblDelay  = "dbl_delay";
+
     // Delay
     inline constexpr const char* dlyOn       = "dly_on";
     inline constexpr const char* dlySync     = "dly_sync";

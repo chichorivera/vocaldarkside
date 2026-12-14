@@ -22,12 +22,13 @@ namespace Theme
     inline const juce::Colour violet { 0xff644a93 };
     inline const std::array<juce::Colour, 6> spectrum { red, orange, yellow, green, blue, violet };
 
-    // Un color del espectro por sección, en el orden de la cadena
-    inline const juce::Colour eq     = red;
-    inline const juce::Colour comp   = orange;
-    inline const juce::Colour chr    = yellow;
-    inline const juce::Colour delay  = green;
-    inline const juce::Colour reverb = blue.brighter (0.25f);
+    // Un color del espectro por sección, en el orden de la cadena (seis secciones, seis haces)
+    inline const juce::Colour eq      = red;
+    inline const juce::Colour comp    = orange;
+    inline const juce::Colour chr     = yellow;
+    inline const juce::Colour doubler = green;
+    inline const juce::Colour delay   = blue.brighter (0.25f);
+    inline const juce::Colour reverb  = violet.brighter (0.6f);
 
     // Sans geométrica parecida a la del logo (Avenir Next en Mac, Segoe UI en Windows)
     inline juce::Font brandFont (float height, bool bold = true)

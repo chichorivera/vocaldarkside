@@ -1,4 +1,5 @@
 // Captura la interfaz del plugin a PNG (para revisar el diseño sin DAW).
+// Uso: VocalDarkSideUISnap <dir salida> [ancho para la captura sin scroll]
 // Antes de cada captura pasa una voz sintética por el plugin para que la cabecera muestre la forma de onda.
 #include "../Source/PluginProcessor.h"
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -37,7 +38,7 @@ int main (int argc, char** argv)
     juce::ScopedJuceInitialiser_GUI gui;
     const juce::File outDir (argc > 1 ? argv[1] : "/tmp");
     VocalDarkSideAudioProcessor proc;
-    for (int prog : { 1, 4, 11 })
+    for (int prog : { 1, 16, 17 })
     {
         proc.setCurrentProgram (prog);
         std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
@@ -50,6 +51,17 @@ int main (int argc, char** argv)
         juce::PNGImageFormat png;
         if (auto os = f.createOutputStream()) png.writeImageToStream (img, *os);
         std::printf ("%s\n", f.getFullPathName().toRawUTF8());
+
+        // Versión ancha, con todos los módulos a la vista (sin scroll), para el README
+        if (argc > 2)
+        {
+            ed->setSize (argv[2] == nullptr ? ed->getWidth() : juce::String (argv[2]).getIntValue(), ed->getHeight());
+            auto wide = ed->createComponentSnapshot (ed->getLocalBounds(), true, 2.0f);
+            auto fw = outDir.getChildFile ("ui_" + juce::String (prog) + "_wide.png");
+            fw.deleteFile();
+            if (auto os = fw.createOutputStream()) png.writeImageToStream (wide, *os);
+            std::printf ("%s\n", fw.getFullPathName().toRawUTF8());
+        }
     }
     return 0;
 }

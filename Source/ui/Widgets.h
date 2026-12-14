@@ -225,12 +225,75 @@ public:
         g.fillRoundedRectangle (r, 3.0f);
         const float frac = juce::jmap (level, -60.0f, 0.0f, 0.0f, 1.0f);
         auto fill = r.withTop (r.getBottom() - r.getHeight() * frac);
-        g.setGradientFill (juce::ColourGradient (Theme::delay, 0.0f, r.getBottom(),
-                                                 Theme::comp, 0.0f, r.getY(), false));
+        g.setGradientFill (juce::ColourGradient (Theme::green, 0.0f, r.getBottom(),
+                                                 Theme::orange, 0.0f, r.getY(), false));
         g.fillRoundedRectangle (fill, 3.0f);
     }
 
 private:
     float level = -60.0f;
     int clipHold = 0;
+};
+
+// Posición estéreo del doubler: la voz original al centro y las dos voces dobladas a cada lado,
+// según la separación. Con separación 0 (o el módulo apagado) no aparece ninguna voz extra.
+class StereoSpreadView : public juce::Component
+{
+public:
+    StereoSpreadView (APVTS& state, const char* onId, const char* sepId, juce::Colour c)
+        : enabled (state.getRawParameterValue (onId)), separation (state.getRawParameterValue (sepId)), accent (c) {}
+
+    void refresh()
+    {
+        const float on = enabled->load(), sep = separation->load();
+        if (on != shownOn || sep != shownSep) { shownOn = on; shownSep = sep; repaint(); }
+    }
+
+    void paint (juce::Graphics& g) override
+    {
+        auto r = getLocalBounds().toFloat().reduced (6.0f, 4.0f);
+        g.setColour (Theme::textDim);
+        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        g.drawText ("STEREO", r.removeFromTop (14.0f), juce::Justification::centred);
+
+        auto line = r.removeFromTop (22.0f);
+        const float y = line.getCentreY();
+        const float left = line.getX() + 20.0f, right = line.getRight() - 20.0f, mid = (left + right) * 0.5f;
+        g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        g.drawText ("L", juce::Rectangle<float> (line.getX(), y - 7.0f, 10.0f, 14.0f), juce::Justification::centred);
+        g.drawText ("R", juce::Rectangle<float> (line.getRight() - 10.0f, y - 7.0f, 10.0f, 14.0f), juce::Justification::centred);
+        g.setColour (Theme::track);
+        g.fillRect (left, y - 1.0f, right - left, 2.0f);
+
+        // Voz original
+        g.setColour (Theme::light);
+        g.fillEllipse (mid - 4.0f, y - 4.0f, 8.0f, 8.0f);
+
+        // Voces dobladas: aparecen en el primer cuarto del recorrido y se abren hasta los extremos
+        const float sep = juce::jlimit (0.0f, 1.0f, shownSep / 100.0f);
+        const float amount = shownOn > 0.5f ? juce::jmin (1.0f, sep / 0.25f) : 0.0f;
+        if (amount > 0.0f)
+        {
+            const float half = (right - left) * 0.5f;
+            g.setColour (accent.withAlpha (amount));
+            for (float side : { -1.0f, 1.0f })
+            {
+                const float x = mid + side * sep * half;
+                g.fillEllipse (x - 5.0f, y - 5.0f, 10.0f, 10.0f);
+            }
+        }
+
+        g.setColour (Theme::text);
+        g.setFont (juce::FontOptions (12.0f));
+        const juce::String label = amount <= 0.0f ? juce::String ("sin doblar")
+                                 : sep >= 0.995f ? juce::String ("L / R")
+                                                 : juce::String (juce::roundToInt (sep * 100.0f)) + " %";
+        g.drawText (label, r.removeFromTop (18.0f), juce::Justification::centred);
+    }
+
+private:
+    std::atomic<float>* enabled;
+    std::atomic<float>* separation;
+    juce::Colour accent;
+    float shownOn = -1.0f, shownSep = -1.0f;
 };

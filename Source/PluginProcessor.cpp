@@ -20,6 +20,7 @@ namespace
     juce::String pctText (float v, int)  { return juce::String (juce::roundToInt (v)) + " %"; }
     juce::String ratioText (float v, int){ return juce::String (v, v < 10.0f ? 1 : 0) + ":1"; }
     juce::String qText (float v, int)    { return juce::String (v, 2); }
+    juce::String centsText (float v, int){ return juce::String (v, 1) + " ct"; }
 
     juce::NormalisableRange<float> freqRange (float lo, float hi, float centre)
     {
@@ -85,6 +86,13 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     layout.add (fParam (adtTime,  "ADT Time",   juce::NormalisableRange<float> (5.0f, 60.0f, 0.1f), 20.0f, msText));
     layout.add (fParam (adtDepth, "ADT Depth",  pct, 30.0f, pctText));
     layout.add (fParam (adtWidth, "ADT Width",  pct, 70.0f, pctText));
+
+    // Doubler (apagado por defecto: los proyectos y presets anteriores suenan igual)
+    layout.add (std::make_unique<APB> (juce::ParameterID { dblOn, 1 }, "Doubler On", false));
+    layout.add (fParam (dblSep,    "Doubler Separation", pct, 70.0f, pctText));
+    layout.add (fParam (dblLevel,  "Doubler Level", juce::NormalisableRange<float> (-24.0f, 3.0f, 0.1f), -3.0f, dbText));
+    layout.add (fParam (dblDetune, "Doubler Detune", juce::NormalisableRange<float> (0.0f, 30.0f, 0.1f), 9.0f, centsText));
+    layout.add (fParam (dblDelay,  "Doubler Delay", juce::NormalisableRange<float> (5.0f, 60.0f, 0.1f), 18.0f, msText));
 
     // Delay
     auto timeRange = juce::NormalisableRange<float> (10.0f, 2000.0f, 1.0f); timeRange.setSkewForCentre (350.0f);
@@ -155,6 +163,7 @@ void VocalDarkSideAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     character.prepare (sampleRate, n);
     delay.prepare (sampleRate, n);
     reverb.prepare (sampleRate);
+    doubler.prepare (sampleRate);
     inScope.prepare (sampleRate);
     outScope.prepare (sampleRate);
 
@@ -260,7 +269,18 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     }
     wasChrOn = chrActive;
 
-    // 4) Delay (envío paralelo)
+    // 4) Doubler: dos tomas extra, desafinadas y abiertas en estéreo (antes del eco y la placa,
+    //    así las repeticiones y la reverb también llevan las voces dobladas)
+    const bool dblActive = on (dblOn);
+    if (dblActive)
+    {
+        if (! wasDblOn) doubler.reset();
+        doubler.set (p (dblSep), p (dblLevel), p (dblDetune), p (dblDelay));
+        doubler.process (L, R, n);
+    }
+    wasDblOn = dblActive;
+
+    // 5) Delay (envío paralelo)
     const bool dlyActive = on (dlyOn);
     float* dL = delayWet.getWritePointer (0);
     float* dR = delayWet.getWritePointer (1);
@@ -278,7 +298,7 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     }
     wasDelayOn = dlyActive;
 
-    // 5) Reverb: entra la voz + (opcional) parte del eco, como un eco mandado a la placa
+    // 6) Reverb: entra la voz + (opcional) parte del eco, como un eco mandado a la placa
     const bool revActive = on (revOn);
     float* wL = revWet.getWritePointer (0);
     float* wR = revWet.getWritePointer (1);
@@ -303,7 +323,7 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     }
     wasRevOn = revActive;
 
-    // 6) Suma final + salida
+    // 7) Suma final + salida
     dlyMixSm.setTargetValue (p (dlyMix) / 100.0f);
     revMixSm.setTargetValue (p (revMix) / 100.0f);
     outGainSm.setTargetValue (juce::Decibels::decibelsToGain (p (outGain)));

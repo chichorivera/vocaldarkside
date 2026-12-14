@@ -4,7 +4,7 @@ cmake_minimum_required(VERSION 3.22)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "10.13" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Mac architectures")
 
-project(VocalDarkSide VERSION 1.0.0 LANGUAGES C CXX)
+project(VocalDarkSide VERSION 1.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -91,7 +91,7 @@ if(VOCALDARKSIDE_BUILD_TESTS)
         Source/presets/FactoryPresets.cpp Source/presets/PresetManager.cpp)
     target_include_directories(VocalDarkSideUISnap PRIVATE Source)
     target_compile_definitions(VocalDarkSideUISnap PRIVATE JUCE_MODAL_LOOPS_PERMITTED=1
-        JucePlugin_Name="VocalDarkSide" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+        JucePlugin_Name="VocalDarkSide" JucePlugin_VersionString="${PROJECT_VERSION}" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(VocalDarkSideUISnap PRIVATE juce::juce_audio_utils juce::juce_dsp
         juce::juce_recommended_config_flags)
 endif()

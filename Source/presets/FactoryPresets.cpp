@@ -221,6 +221,23 @@ namespace
                 { revOn, 1 }, { revPreDelay, 50 }, { revDecay, 70 }, { revDamping, 45 }, { revLowCut, 250 },
                 { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 26 } } });
 
+        //=========================== DOUBLER ==================================
+        // Al final de la lista para no cambiar el número de programa de los presets anteriores
+        p.push_back ({ "Doble abierto L/R", "Doubler",
+            U8("Dos tomas extra, una en cada extremo, y la voz principal al centro."),
+            V {
+                { hpfFreq, 100 }, { highGain, 2.0f },
+                { compThresh, -20 }, { compRatio, 3.5f }, { compMakeup, 4 },
+                { dblOn, 1 }, { dblSep, 100 }, { dblLevel, -4.0f }, { dblDetune, 10 }, { dblDelay, 20 },
+                { revOn, 1 }, { revDecay, 55 }, { revMix, 14 } } });
+
+        p.push_back ({ "Doble sutil", "Doubler",
+            U8("Engrosa la voz sin abrirla tanto: las tomas extra quedan cerca del centro."),
+            V {
+                { hpfFreq, 100 },
+                { compThresh, -20 }, { compRatio, 3.0f }, { compMakeup, 3.5f },
+                { dblOn, 1 }, { dblSep, 40 }, { dblLevel, -8.0f }, { dblDetune, 6 }, { dblDelay, 14 } } });
+
         return p;
     }
 }

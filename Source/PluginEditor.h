@@ -36,6 +36,7 @@ private:
     Section eqSection  { "EQ", Theme::eq, 5, 3 };
     Section compSection { "COMPRESSOR", Theme::comp, 3, 3 };
     Section chrSection { "TAPE / ADT", Theme::chr, 2, 3 };
+    Section dblSection { "DOUBLER", Theme::doubler, 2, 3 };
     Section dlySection { "ECHO", Theme::delay, 3, 3 };
     Section revSection { "PLATE", Theme::reverb, 3, 3 };
 
@@ -43,8 +44,14 @@ private:
     Knob* delayTimeKnob = nullptr;
     DivisionCell* divisionCell = nullptr;
     GainReductionMeter grMeter;
+    std::unique_ptr<StereoSpreadView> spreadView;
 
     juce::String shownPreset;
+
+    // Los módulos van en una franja con scroll horizontal: así caben todos los que se agreguen.
+    // El contenido se declara antes que el Viewport para que se destruya después.
+    juce::Component modulesContent;
+    juce::Viewport modulesView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalDarkSideAudioProcessorEditor)
 };

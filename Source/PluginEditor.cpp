@@ -4,8 +4,10 @@ using namespace ParamID;
 
 namespace
 {
-    constexpr int editorW = 1196, editorH = 486;
+    constexpr int editorW = 1196, editorH = 496;
     constexpr int headerH = 116;
+    constexpr int footerH = 18;
+    constexpr int scrollBarH = 10;
 }
 
 Knob* VocalDarkSideAudioProcessorEditor::knob (Section& s, const char* id, const juce::String& title, int col, int row)
@@ -66,6 +68,15 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     knob (chrSection, adtDepth, "Drift",   1, 1);
     knob (chrSection, adtWidth, "Width",   0, 2);
 
+    //------------------------------------------------------------------ Doubler
+    dblSection.setPowerToggle (addToggle (dblSection, dblOn, {}));
+    knob (dblSection, dblSep,    juce::String (juce::CharPointer_UTF8 ("SEPARACI\xc3\x93N")), 0, 0);
+    knob (dblSection, dblLevel,  "Level",  1, 0);
+    knob (dblSection, dblDetune, "Detune", 0, 1);
+    knob (dblSection, dblDelay,  "Delay",  1, 1);
+    spreadView = std::make_unique<StereoSpreadView> (st, dblOn, dblSep, dblSection.accent);
+    dblSection.add (spreadView.get(), 0, 2, 2, 1);
+
     //------------------------------------------------------------------ Delay
     dlySection.setPowerToggle (addToggle (dlySection, dlyOn, {}));
     delayTimeKnob = knob (dlySection, dlyTime, "Time", 0, 0);
@@ -93,8 +104,14 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     knob (revSection, revWidth,    "Width",     2, 1);
     knob (revSection, revMix,      "Mix",       0, 2);
 
-    for (auto* s : { &eqSection, &compSection, &chrSection, &dlySection, &revSection })
-        addAndMakeVisible (s);
+    for (auto* s : { &eqSection, &compSection, &chrSection, &dblSection, &dlySection, &revSection })
+        modulesContent.addAndMakeVisible (s);
+
+    modulesView.setViewedComponent (&modulesContent, false);
+    modulesView.setScrollBarsShown (false, true);   // solo horizontal
+    modulesView.setScrollBarThickness (scrollBarH);
+    modulesView.getHorizontalScrollBar().setColour (juce::ScrollBar::thumbColourId, Theme::textDim.withAlpha (0.55f));
+    addAndMakeVisible (modulesView);
 
     //------------------------------------------------------------------ Cabecera
     inKnob  = std::make_unique<Knob> (st, inGain,  "Input",  Theme::light);
@@ -203,6 +220,7 @@ void VocalDarkSideAudioProcessorEditor::confirmDelete()
 void VocalDarkSideAudioProcessorEditor::timerCallback()
 {
     grMeter.setValue (proc.getGainReductionDb());
+    spreadView->refresh();
     inMeter.setPeak (proc.getInputPeak());
     outMeter.setPeak (proc.getOutputPeak());
 
@@ -237,7 +255,7 @@ void VocalDarkSideAudioProcessorEditor::paint (juce::Graphics& g)
 
     g.setColour (Theme::textDim.withAlpha (0.6f));
     g.setFont (juce::FontOptions (10.5f));
-    g.drawText ("VocalDarkSide 1.0  -  jjrc.dev", getLocalBounds().removeFromBottom (18).reduced (16, 0),
+    g.drawText ("VocalDarkSide " JucePlugin_VersionString "  -  jjrc.dev", getLocalBounds().removeFromBottom (18).reduced (16, 0),
                 juce::Justification::centredRight);
 }
 
@@ -264,13 +282,17 @@ void VocalDarkSideAudioProcessorEditor::resized()
     inMeter.setBounds (right - 98, 12, 10, 64);
     inKnob->setBounds (right - 170, 2, 70, 80);
 
-    // Secciones
-    const int top = headerH + 4, h = getHeight() - top - 22;
+    // Módulos, en orden de la cadena, dentro de la franja con scroll horizontal.
+    // Para agregar un módulo: declarar su Section, sumarlo a la lista del constructor y aquí.
+    modulesView.setBounds (0, headerH, getWidth(), getHeight() - headerH - footerH);
+    const int h = modulesView.getHeight() - 4 - scrollBarH - 4;
     int x = 14;
-    auto place = [&] (Section& s, int w) { s.setBounds (x, top, w, h); x += w + 10; };
+    auto place = [&] (Section& s, int w) { s.setBounds (x, 4, w, h); x += w + 10; };
     place (eqSection, 336);
     place (compSection, 208);
     place (chrSection, 144);
+    place (dblSection, 144);
     place (dlySection, 232);
-    place (revSection, getWidth() - 14 - x);
+    place (revSection, 208);
+    modulesContent.setSize (juce::jmax (x - 10 + 14, modulesView.getWidth()), modulesView.getHeight() - scrollBarH);
 }

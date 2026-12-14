@@ -2,10 +2,11 @@
 
 Plugin de voz todo en uno (AU / VST3) hecho con JUCE 8.
 
-![VocalDarkSide en el preset "Gilmour – Comfortably Numb (coro)"](docs/screenshot.png)
+![VocalDarkSide en el preset "Doble abierto L/R"](docs/screenshot.png)
 
 En la cabecera, la voz entra al prisma como una línea blanca y sale como seis haces de colores que
-ondulan con la señal procesada.
+ondulan con la señal procesada. Los módulos van en una franja con scroll horizontal, así que se pueden seguir
+agregando sin agrandar la ventana.
 
 ## Descargar
 
@@ -13,13 +14,14 @@ La versión compilada para Mac (AU + VST3 universales, Intel y Apple Silicon, ma
 está en **[Releases](https://github.com/chichorivera/vocaldarkside/releases/latest)** como
 `VocalDarkSide-mac.zip`. Para instalarla, mira [Instalar en Mac](#instalar-en-mac).
 
-**Cadena:** Input → EQ → Compresor → Tape/ADT → Echo y Plate en paralelo → Output
+**Cadena:** Input → EQ → Compresor → Tape/ADT → Doubler → Echo y Plate en paralelo → Output
 
 | Sección | Controles |
 |---|---|
 | **EQ** | HPF 20–500 Hz (12 o 24 dB/oct), low shelf, lo-mid y hi-mid paramétricos con Q, "air" (high shelf) |
 | **Compressor** | Threshold, ratio, knee, attack, release, makeup, mix paralelo y medidor de reducción |
 | **Tape / ADT** | Saturación de cinta asimétrica y ADT: dos copias retrasadas que derivan lentamente, abiertas en estéreo (doblaje artificial al estilo Abbey Road) |
+| **Doubler** | Dos tomas extra de la voz: una unos cents más grave y otra más aguda, con retrasos distintos y una pequeña deriva. **Separación** en 0 no dobla nada; al subir, las voces aparecen al centro y se abren hasta quedar una a la izquierda y otra a la derecha. También Level, Detune (cents) y Delay. La voz original pasa sin latencia |
 | **Echo** | Delay de cinta con tiempo libre o sincronizado al tempo del DAW, filtros en las repeticiones, wow/flutter, ping-pong y "> Plate" para mandar el eco a la reverb |
 | **Plate** | Reverb de placa (topología Dattorro) con pre-delay, decay, damping, low/high cut y ancho estéreo |
 
@@ -27,9 +29,10 @@ Acepta mono→estéreo (pista de voz mono en Logic/MainStage), mono→mono y est
 
 ## Presets
 
-16 de fábrica: Init, 8 de Gilmour (Comfortably Numb coro, Time, Money, Us and Them, Wish You Were Here,
+18 de fábrica: Init, 8 de Gilmour (Comfortably Numb coro, Time, Money, Us and Them, Wish You Were Here,
 Dogs, Echoes, High Hopes) y 7 de Waters (Comfortably Numb estrofas, Brain Damage, Another Brick pt.2,
-Pigs, Shine On, Mother, The Final Cut). Cada preset muestra una nota breve en la interfaz.
+Pigs, Shine On, Mother, The Final Cut), más 2 del doubler (Doble abierto L/R y Doble sutil). Cada preset
+muestra una nota breve en la interfaz.
 
 Son **puntos de partida inspirados** en esas voces, no recreaciones exactas de las mezclas.
 Lo primero que conviene ajustar es el **Threshold** del compresor según tu micrófono y tu nivel de entrada.
@@ -89,7 +92,7 @@ Source/
   PluginProcessor.*      cadena de audio y parámetros
   PluginEditor.*         interfaz
   Parameters.h           IDs de parámetros (no los cambies si ya tienes presets guardados)
-  dsp/                   EQ, compresor, tape/ADT, echo, plate
+  dsp/                   EQ, compresor, tape/ADT, doubler, echo, plate
   presets/               presets de fábrica y gestor de presets
   ui/                    look & feel y widgets
 tools/                   pruebas offline
