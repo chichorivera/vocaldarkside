@@ -261,6 +261,7 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
         console.process (L, R, n);
     }
     wasConOn = conActive;
+    storeMax (conRms, blockRms (L, R, n));   // VU de la consola: lo que sale de la mesa
 
     // 1) EQ
     if (on (eqOn))
@@ -292,6 +293,8 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     tape.set ((int) p (tapeSpeed), p (tapeDrive), p (tapeBump), p (tapeWow), p (tapeFlutter));
     tape.process (L, R, n, tapeActive);
     wasTapeOn = tapeActive;
+    storeMax (tapeRms, blockRms (L, R, n));
+    blockCounter.fetch_add (1);
 
     // 3) Carácter: saturación + ADT
     const bool chrActive = on (chrOn);

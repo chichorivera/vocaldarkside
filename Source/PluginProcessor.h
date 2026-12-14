@@ -50,6 +50,12 @@ public:
     float getOutputPeak() noexcept { return outPeak.exchange (0.0f); }
     float getInputPeak() noexcept { return inPeak.exchange (0.0f); }
 
+    // Niveles RMS (dBFS) para los VU de la consola y de la cinta, y un contador de bloques procesados
+    // (la interfaz lo usa para saber si el host está reproduciendo)
+    float getConsoleRmsDb() noexcept { return juce::Decibels::gainToDecibels (conRms.exchange (0.0f), -60.0f); }
+    float getTapeRmsDb() noexcept    { return juce::Decibels::gainToDecibels (tapeRms.exchange (0.0f), -60.0f); }
+    uint32_t getBlockCounter() const noexcept { return blockCounter.load(); }
+
     // Formas de onda para la interfaz (entrada después de la ganancia de entrada, y salida final)
     mv::ScopeTap inScope, outScope;
 
@@ -73,7 +79,16 @@ private:
     juce::SmoothedValue<float> inGainSm, outGainSm, dlyMixSm, revMixSm;
     bool wasDelayOn = false, wasRevOn = false, wasChrOn = false, wasCompOn = false, wasDblOn = false, wasConOn = false, wasTapeOn = false;
 
-    std::atomic<float> outPeak { 0.0f }, inPeak { 0.0f };
+    std::atomic<float> outPeak { 0.0f }, inPeak { 0.0f }, conRms { 0.0f }, tapeRms { 0.0f };
+    std::atomic<uint32_t> blockCounter { 0 };
+
+    static float blockRms (const float* L, const float* R, int n) noexcept
+    {
+        double sum = 0.0;
+        for (int i = 0; i < n; ++i) sum += 0.5 * ((double) L[i] * L[i] + (double) R[i] * R[i]);
+        return n > 0 ? (float) std::sqrt (sum / n) : 0.0f;
+    }
+    static void storeMax (std::atomic<float>& a, float v) noexcept { if (v > a.load()) a.store (v); }
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalDarkSideAudioProcessor)
 };

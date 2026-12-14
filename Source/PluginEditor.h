@@ -33,10 +33,10 @@ private:
     LevelMeter inMeter, outMeter;
 
     // Secciones
-    Section conSection { "CONSOLE", Theme::console, 1, 3 };
+    Section conSection { "CONSOLE", Theme::console, 1, 4 };
     Section eqSection  { "EQ", Theme::eq, 5, 3 };
-    Section compSection { "COMPRESSOR", Theme::comp, 3, 3 };
-    Section tapeSection { "TAPE", Theme::tape, 2, 3 };
+    Section compSection { "COMPRESSOR", Theme::comp, 3, 4 };
+    Section tapeSection { "TAPE", Theme::tape, 2, 4 };
     Section chrSection { "SAT / ADT", Theme::chr, 2, 3 };
     Section dblSection { "DOUBLER", Theme::doubler, 2, 3 };
     Section dlySection { "ECHO", Theme::delay, 3, 3 };
@@ -45,14 +45,17 @@ private:
     std::vector<std::unique_ptr<juce::Component>> owned;
     Knob* delayTimeKnob = nullptr;
     DivisionCell* divisionCell = nullptr;
-    GainReductionMeter grMeter;
+    VuMeter conVu { VuMeter::Mode::level, "OUTPUT" };
+    VuMeter compVu { VuMeter::Mode::gainReduction, "GAIN REDUCTION" };
+    TapeReels reels;
+    uint32_t lastBlockCount = 0;
     std::unique_ptr<StereoSpreadView> spreadView;
 
     juce::String shownPreset;
 
     // Los módulos van en una franja con scroll horizontal: así caben todos los que se agreguen.
     // El contenido se declara antes que el Viewport para que se destruya después.
-    juce::Component modulesContent;
+    RackPanel modulesContent;
     juce::Viewport modulesView;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalDarkSideAudioProcessorEditor)

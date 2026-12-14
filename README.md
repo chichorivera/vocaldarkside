@@ -5,8 +5,9 @@ Plugin de voz todo en uno (AU / VST3) hecho con JUCE 8.
 ![VocalDarkSide en el preset "Gilmour – Comfortably Numb (coro)"](docs/screenshot.png)
 
 En la cabecera, la voz entra al prisma como una línea blanca y sale como seis haces de colores que
-ondulan con la señal procesada. Los módulos van en una franja con scroll horizontal, así que se pueden seguir
-agregando sin agrandar la ventana.
+ondulan con la señal procesada. Cada módulo se ve como un equipo de rack: placa frontal propia, perillas de
+hardware, VU de aguja en la consola y el compresor, y bobinas que giran en la cinta mientras el DAW reproduce.
+Los módulos van en una franja con scroll horizontal, así que se pueden seguir agregando sin agrandar la ventana.
 
 ## Descargar
 

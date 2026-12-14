@@ -33,6 +33,9 @@ namespace Theme
     inline const juce::Colour delay   = blue.brighter (0.25f);
     inline const juce::Colour reverb  = violet.brighter (0.6f);
 
+    // Color de la serigrafía de la placa del módulo; los controles lo heredan de su sección
+    inline constexpr int inkColourId = 0x7a1f0001;
+
     // Sans geométrica parecida a la del logo (Avenir Next en Mac, Segoe UI en Windows)
     inline juce::Font brandFont (float height, bool bold = true)
     {
@@ -76,74 +79,153 @@ public:
         setColour (juce::TextEditor::outlineColourId, Theme::panelEdge);
     }
 
+    // Perillas de hardware. Estilo por propiedad "knobStyle" del slider: 0 = faldón moleteado,
+    // 1 = pico de gallo (bakelita), 2 = tapa de color. Colores: rotarySliderFillColourId = tapa o cuerpo,
+    // thumbColourId = raya indicadora, rotarySliderOutlineColourId = escala serigrafiada en la placa.
     void drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h, float pos,
                            float startAngle, float endAngle, juce::Slider& s) override
     {
-        const auto accent = s.findColour (juce::Slider::rotarySliderFillColourId);
-        const bool enabled = s.isEnabled();
-        auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (3.0f);
+        const int style = (int) s.getProperties().getWithDefault ("knobStyle", 0);
+        const auto cap = s.findColour (juce::Slider::rotarySliderFillColourId);
+        const auto pointerColour = s.findColour (juce::Slider::thumbColourId);
+        const auto ink = s.findColour (juce::Slider::rotarySliderOutlineColourId);
+        const float alpha = s.isEnabled() ? 1.0f : 0.45f;
+
+        auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) w, (float) h).reduced (2.0f);
         const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
-        const auto centre = bounds.getCentre();
-        const float arcR = radius - 2.0f;
-        const float lineW = juce::jmax (2.5f, radius * 0.11f);
-
-        // Pista
-        juce::Path track;
-        track.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, endAngle, true);
-        g.setColour (Theme::track);
-        g.strokePath (track, juce::PathStrokeType (lineW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
-
-        // Valor (los parámetros bipolares nacen del centro)
-        const bool bipolar = s.getMinimum() < 0.0 && s.getMaximum() > 0.0;
+        const auto c = bounds.getCentre();
         const float angle = startAngle + pos * (endAngle - startAngle);
-        const float fromAngle = bipolar ? startAngle + (float) s.valueToProportionOfLength (0.0) * (endAngle - startAngle)
-                                        : startAngle;
-        juce::Path value;
-        value.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f,
-                             juce::jmin (fromAngle, angle), juce::jmax (fromAngle, angle), true);
-        g.setColour (enabled ? accent : accent.withSaturation (0.0f).withAlpha (0.35f));
-        g.strokePath (value, juce::PathStrokeType (lineW, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
-        // Cuerpo de la perilla
-        const float bodyR = arcR - lineW - 3.0f;
-        g.setGradientFill (juce::ColourGradient (Theme::panel.brighter (0.35f), centre.x, centre.y - bodyR,
-                                                 Theme::panel.darker (0.4f), centre.x, centre.y + bodyR, false));
-        g.fillEllipse (centre.x - bodyR, centre.y - bodyR, bodyR * 2.0f, bodyR * 2.0f);
-        g.setColour (Theme::panelEdge.brighter (0.2f));
-        g.drawEllipse (centre.x - bodyR, centre.y - bodyR, bodyR * 2.0f, bodyR * 2.0f, 1.0f);
+        // Escala impresa: 11 marcas, la primera, la del medio y la última más largas
+        g.setColour (ink.withAlpha (0.75f * alpha));
+        for (int i = 0; i <= 10; ++i)
+        {
+            const float a = startAngle + (float) i / 10.0f * (endAngle - startAngle);
+            const auto dir = juce::Point<float> (std::sin (a), -std::cos (a));
+            const bool major = i == 0 || i == 5 || i == 10;
+            g.drawLine (juce::Line<float> (c + dir * (radius * (major ? 0.80f : 0.86f)), c + dir * radius), major ? 1.4f : 1.0f);
+        }
 
-        // Indicador
-        juce::Path pointer;
-        pointer.addRoundedRectangle (-1.25f, -bodyR + 2.0f, 2.5f, bodyR * 0.5f, 1.2f);
-        g.setColour (enabled ? Theme::light : Theme::textDim);
-        g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre));
+        const float knobR = radius * 0.72f;
+
+        // Sombra sobre la placa
+        g.setColour (juce::Colours::black.withAlpha (0.45f * alpha));
+        g.fillEllipse (c.x - knobR * 1.02f, c.y - knobR * 0.94f, knobR * 2.04f, knobR * 2.12f);
+
+        auto shade = [&] (float r, juce::Colour col, float lightAmt)
+        {
+            g.setGradientFill (juce::ColourGradient (col.brighter (lightAmt).withMultipliedAlpha (alpha), c.x - r * 0.6f, c.y - r * 0.8f,
+                                                     col.darker (0.6f).withMultipliedAlpha (alpha), c.x + r * 0.5f, c.y + r, false));
+            g.fillEllipse (c.x - r, c.y - r, r * 2.0f, r * 2.0f);
+        };
+
+        if (style == 1)   // pico de gallo
+        {
+            juce::Path nose;
+            nose.startNewSubPath (-knobR * 0.30f, -knobR * 0.35f);
+            nose.quadraticTo (0.0f, -knobR * 1.25f, knobR * 0.30f, -knobR * 0.35f);
+            nose.closeSubPath();
+            const auto t = juce::AffineTransform::rotation (angle).translated (c);
+            g.setColour (cap.darker (0.4f).withMultipliedAlpha (alpha));
+            g.fillPath (nose, t);
+            shade (knobR * 0.62f, cap, 0.45f);
+            g.setColour (juce::Colours::black.withAlpha (0.4f * alpha));
+            g.drawEllipse (c.x - knobR * 0.62f, c.y - knobR * 0.62f, knobR * 1.24f, knobR * 1.24f, 0.8f);
+            juce::Path line;
+            line.addRoundedRectangle (-0.9f, -knobR * 1.08f, 1.8f, knobR * 0.75f, 0.9f);
+            g.setColour (pointerColour.withMultipliedAlpha (alpha));
+            g.fillPath (line, t);
+        }
+        else if (style == 2)   // tapa de color
+        {
+            shade (knobR * 0.98f, juce::Colour (0xff1a1a1a), 0.25f);
+            shade (knobR * 0.78f, cap, 0.35f);
+            g.setColour (juce::Colours::white.withAlpha (0.25f * alpha));
+            g.drawEllipse (c.x - knobR * 0.78f, c.y - knobR * 0.78f, knobR * 1.56f, knobR * 1.56f, 0.8f);
+            juce::Path line;
+            line.addRoundedRectangle (-1.1f, -knobR * 0.78f, 2.2f, knobR * 0.55f, 1.0f);
+            g.setColour (pointerColour.withMultipliedAlpha (alpha));
+            g.fillPath (line, juce::AffineTransform::rotation (angle).translated (c));
+        }
+        else   // faldón moleteado con tapa
+        {
+            shade (knobR, juce::Colour (0xff222222), 0.3f);
+            // Moleteado del borde
+            g.setColour (juce::Colours::black.withAlpha (0.55f * alpha));
+            for (int i = 0; i < 40; ++i)
+            {
+                const float a = (float) i / 40.0f * juce::MathConstants<float>::twoPi + angle;
+                const auto dir = juce::Point<float> (std::sin (a), -std::cos (a));
+                g.drawLine (juce::Line<float> (c + dir * (knobR * 0.86f), c + dir * (knobR * 0.99f)), 0.8f);
+            }
+            shade (knobR * 0.66f, cap, 0.5f);
+            g.setColour (juce::Colours::white.withAlpha (0.18f * alpha));
+            g.drawEllipse (c.x - knobR * 0.66f, c.y - knobR * 0.66f, knobR * 1.32f, knobR * 1.32f, 0.8f);
+            juce::Path line;
+            line.addRoundedRectangle (-1.1f, -knobR * 0.98f, 2.2f, knobR * 0.62f, 1.0f);
+            g.setColour (pointerColour.withMultipliedAlpha (alpha));
+            g.fillPath (line, juce::AffineTransform::rotation (angle).translated (c));
+        }
     }
 
-    // Botones de encendido y toggles: LED + texto
+    // Interruptores. Propiedad "lamp" = lámpara de encendido del módulo (vidrio de color que se enciende);
+    // si no, palanca metálica con su texto al lado.
     void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool highlighted, bool) override
     {
         const auto accent = b.findColour (juce::ToggleButton::tickColourId);
+        const auto ink = b.findColour (juce::ToggleButton::textColourId);
+        const bool on = b.getToggleState();
         auto r = b.getLocalBounds().toFloat();
-        const float led = juce::jmin (r.getHeight() - 6.0f, 11.0f);
-        auto ledR = juce::Rectangle<float> (r.getX() + 3.0f, r.getCentreY() - led * 0.5f, led, led);
 
-        if (b.getToggleState())
+        if ((bool) b.getProperties().getWithDefault ("lamp", false))
         {
-            g.setColour (accent.withAlpha (0.25f));
-            g.fillEllipse (ledR.expanded (3.0f));
+            const float d = juce::jmin (r.getWidth(), r.getHeight()) - 2.0f;
+            auto lamp = r.withSizeKeepingCentre (d, d);
+            // Bisel metálico
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xffd0d0d0), lamp.getX(), lamp.getY(),
+                                                     juce::Colour (0xff4a4a4a), lamp.getRight(), lamp.getBottom(), false));
+            g.fillEllipse (lamp);
+            auto glass = lamp.reduced (d * 0.17f);
+            if (on)
+            {
+                g.setColour (accent.withAlpha (0.35f));
+                g.fillEllipse (glass.expanded (d * 0.35f));
+            }
+            g.setGradientFill (juce::ColourGradient ((on ? accent.brighter (0.6f) : accent.darker (2.2f)), glass.getCentreX(), glass.getY(),
+                                                     (on ? accent : accent.darker (3.0f)), glass.getCentreX(), glass.getBottom(), false));
+            g.fillEllipse (glass);
+            g.setColour (juce::Colours::white.withAlpha (on ? 0.7f : 0.25f));
+            g.fillEllipse (glass.getX() + glass.getWidth() * 0.25f, glass.getY() + glass.getHeight() * 0.15f,
+                           glass.getWidth() * 0.3f, glass.getHeight() * 0.22f);
+            return;
+        }
+
+        // Palanca: tuerca y palanca hacia arriba (encendido) o abajo (apagado)
+        const float nutR = juce::jmin (7.0f, r.getHeight() * 0.32f);
+        const juce::Point<float> nut { r.getX() + nutR + 2.0f, r.getCentreY() };
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xffe0e0e0), nut.x - nutR, nut.y - nutR,
+                                                 juce::Colour (0xff5a5a5a), nut.x + nutR, nut.y + nutR, false));
+        g.fillEllipse (nut.x - nutR, nut.y - nutR, nutR * 2.0f, nutR * 2.0f);
+        g.setColour (juce::Colour (0xff2a2a2a));
+        g.fillEllipse (nut.x - nutR * 0.45f, nut.y - nutR * 0.45f, nutR * 0.9f, nutR * 0.9f);
+        const float lever = nutR * 1.25f;
+        const float tipY = nut.y + (on ? -lever : lever);
+        g.setColour (juce::Colour (0xffbdbdbd));
+        g.drawLine (nut.x, nut.y, nut.x, tipY, 2.6f);
+        g.setGradientFill (juce::ColourGradient (juce::Colours::white, nut.x - 2.0f, tipY - 2.0f,
+                                                 juce::Colour (0xff8a8a8a), nut.x + 2.0f, tipY + 2.0f, false));
+        g.fillEllipse (nut.x - 2.6f, tipY - 2.6f, 5.2f, 5.2f);
+        if (on)
+        {
             g.setColour (accent);
+            g.fillEllipse (nut.x + nutR + 3.0f, nut.y - 2.0f, 4.0f, 4.0f);
         }
-        else
-        {
-            g.setColour (highlighted ? Theme::textDim : Theme::track);
-        }
-        g.fillEllipse (ledR);
 
         if (b.getButtonText().isNotEmpty())
         {
-            g.setColour (b.getToggleState() ? Theme::text : Theme::textDim);
-            g.setFont (juce::FontOptions (11.5f, juce::Font::bold));
-            g.drawFittedText (b.getButtonText(), r.withTrimmedLeft (led + 8.0f).toNearestInt(),
+            g.setColour (ink.withAlpha (on || highlighted ? 1.0f : 0.75f));
+            g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+            g.drawFittedText (b.getButtonText(), r.withTrimmedLeft (nutR * 2.0f + 12.0f).toNearestInt(),
                               juce::Justification::centredLeft, 2, 1.0f);
         }
     }
@@ -185,7 +267,7 @@ public:
     {
         auto* l = LookAndFeel_V4::createSliderTextBox (s);
         l->setFont (juce::FontOptions (11.5f));
-        l->setColour (juce::Label::textColourId, Theme::textDim);
+        l->setColour (juce::Label::textColourId, s.findColour (juce::Slider::textBoxTextColourId));
         l->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
         l->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
         l->setColour (juce::Label::outlineWhenEditingColourId, Theme::light);

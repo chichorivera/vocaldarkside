@@ -4,10 +4,18 @@ using namespace ParamID;
 
 namespace
 {
-    constexpr int editorW = 1196, editorH = 496;
+    constexpr int editorW = 1196, editorH = 580;
     constexpr int headerH = 116;
     constexpr int footerH = 18;
     constexpr int scrollBarH = 10;
+}
+
+// Perilla con tapa de color propia (las bandas del EQ), que la placa no reemplaza
+static Knob* capColour (Knob* k, juce::Colour c)
+{
+    k->slider.getProperties().set ("ownCap", true);
+    k->slider.setColour (juce::Slider::rotarySliderFillColourId, c);
+    return k;
 }
 
 Knob* VocalDarkSideAudioProcessorEditor::knob (Section& s, const char* id, const juce::String& title, int col, int row)
@@ -36,45 +44,47 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
 
     //------------------------------------------------------------------ Consola
     conSection.setPowerToggle (addToggle (conSection, conOn, {}));
-    knob (conSection, conDrive,  "Drive",  0, 0);
-    knob (conSection, conChar,   "Valve / TG", 0, 1);
-    knob (conSection, conWarmth, "Warmth", 0, 2);
+    conSection.add (&conVu, 0, 0);
+    knob (conSection, conDrive,  "Drive",  0, 1);
+    knob (conSection, conChar,   "Valve / TG", 0, 2);
+    knob (conSection, conWarmth, "Warmth", 0, 3);
 
     //------------------------------------------------------------------ EQ
     eqSection.setPowerToggle (addToggle (eqSection, eqOn, {}));
-    knob (eqSection, hpfFreq, "HPF", 0, 0);
+    capColour (knob (eqSection, hpfFreq, "HPF", 0, 0), juce::Colour (0xff9a9a9a));
     eqSection.add (addToggle (eqSection, hpfSteep, "24 dB"), 0, 1);
-    knob (eqSection, lowFreq,  "Low Hz", 1, 0);
-    knob (eqSection, lowGain,  "Low dB", 1, 1);
-    knob (eqSection, lmFreq,   "Lo-Mid Hz", 2, 0);
-    knob (eqSection, lmGain,   "Lo-Mid dB", 2, 1);
-    knob (eqSection, lmQ,      "Lo-Mid Q",  2, 2);
-    knob (eqSection, hmFreq,   "Hi-Mid Hz", 3, 0);
-    knob (eqSection, hmGain,   "Hi-Mid dB", 3, 1);
-    knob (eqSection, hmQ,      "Hi-Mid Q",  3, 2);
-    knob (eqSection, highFreq, "Air Hz", 4, 0);
-    knob (eqSection, highGain, "Air dB", 4, 1);
+    capColour (knob (eqSection, lowFreq,  "Low Hz", 1, 0), juce::Colour (0xffe32f30));
+    capColour (knob (eqSection, lowGain,  "Low dB", 1, 1), juce::Colour (0xffe32f30));
+    capColour (knob (eqSection, lmFreq,   "Lo-Mid Hz", 2, 0), juce::Colour (0xfff47e27));
+    capColour (knob (eqSection, lmGain,   "Lo-Mid dB", 2, 1), juce::Colour (0xfff47e27));
+    capColour (knob (eqSection, lmQ,      "Lo-Mid Q",  2, 2), juce::Colour (0xfff47e27));
+    capColour (knob (eqSection, hmFreq,   "Hi-Mid Hz", 3, 0), juce::Colour (0xff4ca64e));
+    capColour (knob (eqSection, hmGain,   "Hi-Mid dB", 3, 1), juce::Colour (0xff4ca64e));
+    capColour (knob (eqSection, hmQ,      "Hi-Mid Q",  3, 2), juce::Colour (0xff4ca64e));
+    capColour (knob (eqSection, highFreq, "Air Hz", 4, 0), juce::Colour (0xff3a86c8));
+    capColour (knob (eqSection, highGain, "Air dB", 4, 1), juce::Colour (0xff3a86c8));
 
     //------------------------------------------------------------------ Compresor
     compSection.setPowerToggle (addToggle (compSection, compOn, {}));
-    knob (compSection, compThresh,  "Thresh",  0, 0);
-    knob (compSection, compRatio,   "Ratio",   1, 0);
-    knob (compSection, compKnee,    "Knee",    2, 0);
-    knob (compSection, compAttack,  "Attack",  0, 1);
-    knob (compSection, compRelease, "Release", 1, 1);
-    knob (compSection, compMakeup,  "Makeup",  2, 1);
-    knob (compSection, compMix,     "Mix",     0, 2);
-    compSection.add (&grMeter, 1, 2, 2, 1);
+    compSection.add (&compVu, 0, 0, 3, 1);
+    knob (compSection, compThresh,  "Thresh",  0, 1);
+    knob (compSection, compRatio,   "Ratio",   1, 1);
+    knob (compSection, compKnee,    "Knee",    2, 1);
+    knob (compSection, compAttack,  "Attack",  0, 2);
+    knob (compSection, compRelease, "Release", 1, 2);
+    knob (compSection, compMakeup,  "Makeup",  2, 2);
+    knob (compSection, compMix,     "Mix",     1, 3);
 
     //------------------------------------------------------------------ Máquina de cinta
     tapeSection.setPowerToggle (addToggle (tapeSection, tapeOn, {}));
-    knob (tapeSection, tapeDrive,   "Drive",   0, 0);
-    knob (tapeSection, tapeBump,    "Bump",    1, 0);
-    knob (tapeSection, tapeWow,     "Wow",     0, 1);
-    knob (tapeSection, tapeFlutter, "Flutter", 1, 1);
+    tapeSection.add (&reels, 0, 0, 2, 1);
+    knob (tapeSection, tapeDrive,   "Drive",   0, 1);
+    knob (tapeSection, tapeBump,    "Bump",    1, 1);
+    knob (tapeSection, tapeWow,     "Wow",     0, 2);
+    knob (tapeSection, tapeFlutter, "Flutter", 1, 2);
     {
         auto speed = std::make_unique<ChoiceButtons> (st, tapeSpeed, "SPEED (IPS)", tapeSection.accent);
-        tapeSection.add (speed.get(), 0, 2, 2, 1);
+        tapeSection.add (speed.get(), 0, 3, 2, 1);
         owned.push_back (std::move (speed));
     }
 
@@ -125,6 +135,18 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     for (auto* s : { &conSection, &eqSection, &compSection, &tapeSection, &chrSection, &dblSection, &dlySection, &revSection })
         modulesContent.addAndMakeVisible (s);
 
+    //------------------------------------------------------------------ Placas frontales
+    using F = Faceplate;
+    const juce::Colour black (0xff1e1e1e), cream (0xffe9e1c9), white (0xfff4f4f4), silver (0xffc9c9c9);
+    conSection.setFace  ({ juce::Colour (0xff4d5b64), juce::Colour (0xffece6d4), F::Finish::enamel,   F::KnobStyle::skirt,   black,  white });
+    eqSection.setFace   ({ juce::Colour (0xff17171a), juce::Colour (0xffd6d6d6), F::Finish::anodized, F::KnobStyle::cap,     black,  white });
+    compSection.setFace ({ juce::Colour (0xffdcd3bc), juce::Colour (0xff2a251e), F::Finish::enamel,   F::KnobStyle::chicken, black,  white });
+    tapeSection.setFace ({ juce::Colour (0xffb8bbbf), juce::Colour (0xff1d1f23), F::Finish::brushed,  F::KnobStyle::skirt,   silver, juce::Colour (0xff1a1a1a) });
+    chrSection.setFace  ({ juce::Colour (0xff2f4a3e), juce::Colour (0xffeee7d3), F::Finish::enamel,   F::KnobStyle::chicken, cream,  black });
+    dblSection.setFace  ({ juce::Colour (0xff1c5a60), juce::Colour (0xfff0ede2), F::Finish::enamel,   F::KnobStyle::skirt,   silver, juce::Colour (0xff1a1a1a) });
+    dlySection.setFace  ({ juce::Colour (0xff5e1d21), juce::Colour (0xfff1e6cf), F::Finish::enamel,   F::KnobStyle::skirt,   cream,  black });
+    revSection.setFace  ({ juce::Colour (0xff2a2b31), juce::Colour (0xffdddce4), F::Finish::anodized, F::KnobStyle::skirt,   black,  white });
+
     modulesView.setViewedComponent (&modulesContent, false);
     modulesView.setScrollBarsShown (false, true);   // solo horizontal
     modulesView.setScrollBarThickness (scrollBarH);
@@ -134,6 +156,12 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     //------------------------------------------------------------------ Cabecera
     inKnob  = std::make_unique<Knob> (st, inGain,  "Input",  Theme::light);
     outKnob = std::make_unique<Knob> (st, outGain, "Output", Theme::light);
+    for (auto* k : { inKnob.get(), outKnob.get() })
+    {
+        k->slider.setColour (juce::Slider::rotarySliderFillColourId, juce::Colour (0xff2a2a2a));
+        k->slider.setColour (juce::Slider::thumbColourId, Theme::light);
+        k->slider.setColour (juce::Slider::rotarySliderOutlineColourId, Theme::textDim);
+    }
     addAndMakeVisible (*inKnob);
     addAndMakeVisible (*outKnob);
     addAndMakeVisible (inMeter);
@@ -237,7 +265,16 @@ void VocalDarkSideAudioProcessorEditor::confirmDelete()
 
 void VocalDarkSideAudioProcessorEditor::timerCallback()
 {
-    grMeter.setValue (proc.getGainReductionDb());
+    constexpr float dt = 1.0f / 30.0f;
+    compVu.update (-proc.getGainReductionDb(), dt);
+    conVu.update (proc.getConsoleRmsDb(), dt);
+
+    // Las bobinas giran si la cinta está encendida y el host está procesando audio
+    const uint32_t blocks = proc.getBlockCounter();
+    const bool running = blocks != lastBlockCount && proc.apvts.getRawParameterValue (tapeOn)->load() > 0.5f;
+    lastBlockCount = blocks;
+    static constexpr float ips[] { 7.5f, 15.0f, 30.0f };
+    reels.update (running, ips[juce::jlimit (0, 2, (int) proc.apvts.getRawParameterValue (tapeSpeed)->load())], dt);
     spreadView->refresh();
     inMeter.setPeak (proc.getInputPeak());
     outMeter.setPeak (proc.getOutputPeak());
@@ -304,15 +341,15 @@ void VocalDarkSideAudioProcessorEditor::resized()
     // Para agregar un módulo: declarar su Section, sumarlo a la lista del constructor y aquí.
     modulesView.setBounds (0, headerH, getWidth(), getHeight() - headerH - footerH);
     const int h = modulesView.getHeight() - 4 - scrollBarH - 4;
-    int x = 14;
-    auto place = [&] (Section& s, int w) { s.setBounds (x, 4, w, h); x += w + 10; };
-    place (conSection, 128);
-    place (eqSection, 336);
-    place (compSection, 208);
-    place (tapeSection, 144);
+    int x = 10;
+    auto place = [&] (Section& s, int w) { s.setBounds (x, 4, w, h); x += w + 6; };   // módulos lado a lado, como en un rack
+    place (conSection, 150);
+    place (eqSection, 340);
+    place (compSection, 216);
+    place (tapeSection, 164);
     place (chrSection, 144);
     place (dblSection, 144);
     place (dlySection, 232);
     place (revSection, 208);
-    modulesContent.setSize (juce::jmax (x - 10 + 14, modulesView.getWidth()), modulesView.getHeight() - scrollBarH);
+    modulesContent.setSize (juce::jmax (x - 6 + 10, modulesView.getWidth()), modulesView.getHeight() - scrollBarH);
 }
