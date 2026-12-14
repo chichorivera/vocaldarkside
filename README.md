@@ -15,6 +15,10 @@ La versión compilada para Mac (AU + VST3 universales, Intel y Apple Silicon, ma
 está en **[Releases](https://github.com/chichorivera/vocaldarkside/releases/latest)** como
 `VocalDarkSide-mac.zip`. Para instalarla, mira [Instalar en Mac](#instalar-en-mac).
 
+Para Windows hay un VST3 de 64 bits, `VocalDarkSide-windows.zip`, compilado automáticamente pero todavía
+**sin probar en un DAW de Windows**. Descomprímelo y copia la carpeta `VocalDarkSide.vst3` a
+`C:\Program Files\Common Files\VST3`.
+
 **Cadena:** Input → Console → EQ → Compresor → Tape → Sat/ADT → Doubler → Echo y Plate en paralelo → Output
 
 Sigue el orden de un estudio de los 70: la voz entra a la consola, se ecualiza y comprime, se graba en cinta y
