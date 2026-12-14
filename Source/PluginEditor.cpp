@@ -34,6 +34,12 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
         return raw;
     };
 
+    //------------------------------------------------------------------ Consola
+    conSection.setPowerToggle (addToggle (conSection, conOn, {}));
+    knob (conSection, conDrive,  "Drive",  0, 0);
+    knob (conSection, conChar,   "Valve / TG", 0, 1);
+    knob (conSection, conWarmth, "Warmth", 0, 2);
+
     //------------------------------------------------------------------ EQ
     eqSection.setPowerToggle (addToggle (eqSection, eqOn, {}));
     knob (eqSection, hpfFreq, "HPF", 0, 0);
@@ -60,9 +66,21 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     knob (compSection, compMix,     "Mix",     0, 2);
     compSection.add (&grMeter, 1, 2, 2, 1);
 
+    //------------------------------------------------------------------ Máquina de cinta
+    tapeSection.setPowerToggle (addToggle (tapeSection, tapeOn, {}));
+    knob (tapeSection, tapeDrive,   "Drive",   0, 0);
+    knob (tapeSection, tapeBump,    "Bump",    1, 0);
+    knob (tapeSection, tapeWow,     "Wow",     0, 1);
+    knob (tapeSection, tapeFlutter, "Flutter", 1, 1);
+    {
+        auto speed = std::make_unique<ChoiceButtons> (st, tapeSpeed, "SPEED (IPS)", tapeSection.accent);
+        tapeSection.add (speed.get(), 0, 2, 2, 1);
+        owned.push_back (std::move (speed));
+    }
+
     //------------------------------------------------------------------ Carácter
     chrSection.setPowerToggle (addToggle (chrSection, chrOn, {}));
-    knob (chrSection, satDrive, "Tape",    0, 0);
+    knob (chrSection, satDrive, "Sat",     0, 0);
     knob (chrSection, adtMix,   "ADT Mix", 1, 0);
     knob (chrSection, adtTime,  "ADT Time", 0, 1);
     knob (chrSection, adtDepth, "Drift",   1, 1);
@@ -104,7 +122,7 @@ VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkS
     knob (revSection, revWidth,    "Width",     2, 1);
     knob (revSection, revMix,      "Mix",       0, 2);
 
-    for (auto* s : { &eqSection, &compSection, &chrSection, &dblSection, &dlySection, &revSection })
+    for (auto* s : { &conSection, &eqSection, &compSection, &tapeSection, &chrSection, &dblSection, &dlySection, &revSection })
         modulesContent.addAndMakeVisible (s);
 
     modulesView.setViewedComponent (&modulesContent, false);
@@ -288,8 +306,10 @@ void VocalDarkSideAudioProcessorEditor::resized()
     const int h = modulesView.getHeight() - 4 - scrollBarH - 4;
     int x = 14;
     auto place = [&] (Section& s, int w) { s.setBounds (x, 4, w, h); x += w + 10; };
+    place (conSection, 128);
     place (eqSection, 336);
     place (compSection, 208);
+    place (tapeSection, 144);
     place (chrSection, 144);
     place (dblSection, 144);
     place (dlySection, 232);

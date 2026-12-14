@@ -33,9 +33,11 @@ private:
     LevelMeter inMeter, outMeter;
 
     // Secciones
+    Section conSection { "CONSOLE", Theme::console, 1, 3 };
     Section eqSection  { "EQ", Theme::eq, 5, 3 };
     Section compSection { "COMPRESSOR", Theme::comp, 3, 3 };
-    Section chrSection { "TAPE / ADT", Theme::chr, 2, 3 };
+    Section tapeSection { "TAPE", Theme::tape, 2, 3 };
+    Section chrSection { "SAT / ADT", Theme::chr, 2, 3 };
     Section dblSection { "DOUBLER", Theme::doubler, 2, 3 };
     Section dlySection { "ECHO", Theme::delay, 3, 3 };
     Section revSection { "PLATE", Theme::reverb, 3, 3 };

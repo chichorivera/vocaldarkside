@@ -9,6 +9,20 @@ namespace ParamID
     inline constexpr const char* inGain   = "in_gain";
     inline constexpr const char* outGain  = "out_gain";
 
+    // Consola / preamp
+    inline constexpr const char* conOn     = "con_on";
+    inline constexpr const char* conDrive  = "con_drive";
+    inline constexpr const char* conChar   = "con_char";     // 0 = válvula, 100 = transistor
+    inline constexpr const char* conWarmth = "con_warmth";
+
+    // Máquina de cinta
+    inline constexpr const char* tapeOn      = "tape_on";
+    inline constexpr const char* tapeSpeed   = "tape_speed";   // 0 = 7.5 ips, 1 = 15 ips, 2 = 30 ips
+    inline constexpr const char* tapeDrive   = "tape_drive";
+    inline constexpr const char* tapeBump    = "tape_bump";
+    inline constexpr const char* tapeWow     = "tape_wow";
+    inline constexpr const char* tapeFlutter = "tape_flutter";
+
     // EQ
     inline constexpr const char* eqOn     = "eq_on";
     inline constexpr const char* hpfFreq  = "hpf_freq";

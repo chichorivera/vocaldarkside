@@ -128,7 +128,7 @@ public:
 
         g.setColour (Theme::text);
         g.setFont (Theme::brandFont (14.0f).withExtraKerningFactor (0.06f));
-        g.drawText (title, 12, 6, getWidth() - 60, 20, juce::Justification::centredLeft);
+        g.drawFittedText (title, 12, 6, getWidth() - 46, 20, juce::Justification::centredLeft, 1, 0.85f);
     }
 
     void resized() override
@@ -296,4 +296,59 @@ private:
     std::atomic<float>* separation;
     juce::Colour accent;
     float shownOn = -1.0f, shownSep = -1.0f;
+};
+
+// Selector de opciones con botones (por ejemplo la velocidad de la cinta), enlazado a un parámetro de
+// tipo choice
+class ChoiceButtons : public juce::Component
+{
+public:
+    ChoiceButtons (APVTS& state, const char* paramId, const juce::String& title, juce::Colour accent)
+    {
+        label.setText (title, juce::dontSendNotification);
+        label.setJustificationType (juce::Justification::centred);
+        label.setFont (juce::FontOptions (10.5f, juce::Font::bold));
+        label.setColour (juce::Label::textColourId, Theme::textDim);
+        addAndMakeVisible (label);
+
+        auto* param = state.getParameter (paramId);
+        const auto* choice = dynamic_cast<juce::AudioParameterChoice*> (param);
+        jassert (choice != nullptr);
+
+        for (int i = 0; i < choice->choices.size(); ++i)
+        {
+            auto* b = buttons.add (new juce::TextButton (choice->choices[i]));
+            b->setClickingTogglesState (false);
+            b->setColour (juce::TextButton::buttonOnColourId, accent.withAlpha (0.35f));
+            b->setColour (juce::TextButton::textColourOnId, Theme::text);
+            b->setConnectedEdges ((i > 0 ? juce::Button::ConnectedOnLeft : 0)
+                                  | (i < choice->choices.size() - 1 ? juce::Button::ConnectedOnRight : 0));
+            b->onClick = [this, i] { attachment->setValueAsCompleteGesture ((float) i); };
+            addAndMakeVisible (b);
+        }
+
+        attachment = std::make_unique<juce::ParameterAttachment> (*param, [this] (float v)
+        {
+            const int sel = juce::roundToInt (v);
+            for (int i = 0; i < buttons.size(); ++i)
+                buttons[i]->setToggleState (i == sel, juce::dontSendNotification);
+        });
+        attachment->sendInitialUpdate();
+    }
+
+    void resized() override
+    {
+        auto r = getLocalBounds();
+        label.setBounds (r.removeFromTop (14));
+        r.removeFromTop (8);
+        auto row = r.removeFromTop (24).withSizeKeepingCentre (juce::jmin (r.getWidth(), 120), 24);
+        const int w = row.getWidth() / juce::jmax (1, buttons.size());
+        for (auto* b : buttons)
+            b->setBounds (row.removeFromLeft (w));
+    }
+
+private:
+    juce::Label label;
+    juce::OwnedArray<juce::TextButton> buttons;
+    std::unique_ptr<juce::ParameterAttachment> attachment;
 };

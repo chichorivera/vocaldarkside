@@ -22,7 +22,10 @@ namespace Theme
     inline const juce::Colour violet { 0xff644a93 };
     inline const std::array<juce::Colour, 6> spectrum { red, orange, yellow, green, blue, violet };
 
-    // Un color del espectro por sección, en el orden de la cadena (seis secciones, seis haces)
+    // Un color del espectro por sección, en el orden de la cadena. La consola es la luz blanca que
+    // entra al prisma; la máquina de cinta queda entre el naranja y el amarillo.
+    inline const juce::Colour console = light;
+    inline const juce::Colour tape    = orange.interpolatedWith (yellow, 0.5f);
     inline const juce::Colour eq      = red;
     inline const juce::Colour comp    = orange;
     inline const juce::Colour chr     = yellow;

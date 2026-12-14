@@ -7,6 +7,9 @@
 // Ajusta el Threshold según el nivel de tu micrófono: es lo primero que cambia de una voz a otra.
 //
 // Índices de división del delay: 0=1/2, 1=1/4D, 2=1/4, 3=1/4T, 4=1/8D, 5=1/8, 6=1/8T, 7=1/16
+// Velocidad de cinta: 0 = 7.5 ips, 1 = 15 ips, 2 = 30 ips.
+// Consola: los discos de 1971 a 1975 se grabaron en Abbey Road con consolas de transistores (carácter
+// alto, "TG"); Animals y The Wall con mesas más neutras; High Hopes (1994) a 30 ips y casi sin wow.
 
 #define U8(x) juce::String (juce::CharPointer_UTF8 (x))
 
@@ -37,7 +40,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 4 }, { dlyFeedback, 25 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
                 { dlyMod, 20 }, { dlyMix, 18 }, { dlyToRev, 40 },
                 { revOn, 1 }, { revPreDelay, 60 }, { revDecay, 75 }, { revDamping, 35 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 32 } } });
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 32 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 40 }, { conWarmth, 45 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 40 }, { tapeBump, 55 }, { tapeWow, 10 }, { tapeFlutter, 8 } } });
 
         p.push_back ({ "Gilmour - Time", "Gilmour",
             U8("Voz doblada con algo de grano de cinta y placa media."),
@@ -48,7 +53,9 @@ namespace
                 { compThresh, -18 }, { compRatio, 3 }, { compAttack, 15 }, { compRelease, 200 }, { compMakeup, 3 },
                 { chrOn, 1 }, { satDrive, 25 }, { adtMix, 50 }, { adtTime, 18 }, { adtDepth, 30 }, { adtWidth, 60 },
                 { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 60 }, { revDamping, 45 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 25 } } });
+                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 25 },
+                { conOn, 1 }, { conDrive, 40 }, { conChar, 70 }, { conWarmth, 35 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 45 }, { tapeBump, 50 }, { tapeWow, 12 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Gilmour - Money", "Gilmour",
             U8("Seca y con pegada: compresión rápida, slapback corto, ADT."),
@@ -61,7 +68,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 0 }, { dlyTime, 110 }, { dlyFeedback, 5 }, { dlyLowCut, 200 }, { dlyHighCut, 4500 },
                 { dlyMod, 10 }, { dlyMix, 12 },
                 { revOn, 1 }, { revPreDelay, 20 }, { revDecay, 40 }, { revDamping, 50 }, { revLowCut, 300 },
-                { revHighCut, 6500 }, { revWidth, 80 }, { revMix, 14 } } });
+                { revHighCut, 6500 }, { revWidth, 80 }, { revMix, 14 },
+                { conOn, 1 }, { conDrive, 45 }, { conChar, 75 }, { conWarmth, 30 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 50 }, { tapeBump, 50 }, { tapeWow, 12 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Gilmour - Us and Them", "Gilmour",
             U8("Las repeticiones largas de eco de cinta. Delay a negra sincronizado al tempo."),
@@ -74,7 +83,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 45 }, { dlyLowCut, 400 }, { dlyHighCut, 3500 },
                 { dlyMod, 25 }, { dlyPingPong, 1 }, { dlyMix, 35 }, { dlyToRev, 50 },
                 { revOn, 1 }, { revPreDelay, 50 }, { revDecay, 70 }, { revDamping, 40 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 25 } } });
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 25 },
+                { conOn, 1 }, { conDrive, 30 }, { conChar, 65 }, { conWarmth, 50 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 35 }, { tapeBump, 55 }, { tapeWow, 15 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Gilmour - Wish You Were Here", "Gilmour",
             U8("Íntima y cálida, casi seca, para acústica."),
@@ -86,7 +97,9 @@ namespace
                 { compThresh, -20 }, { compRatio, 3.5f }, { compAttack, 12 }, { compRelease, 160 }, { compMakeup, 4 }, { compMix, 85 },
                 { chrOn, 1 }, { satDrive, 10 },
                 { revOn, 1 }, { revPreDelay, 30 }, { revDecay, 45 }, { revDamping, 55 }, { revLowCut, 250 },
-                { revHighCut, 6000 }, { revWidth, 70 }, { revMix, 14 } } });
+                { revHighCut, 6000 }, { revWidth, 70 }, { revMix, 14 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 60 }, { conWarmth, 45 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 40 }, { tapeBump, 55 }, { tapeWow, 15 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Gilmour - Dogs", "Gilmour",
             U8("Eco con mucha realimentación para las repeticiones al final de frase."),
@@ -99,7 +112,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 55 }, { dlyLowCut, 350 }, { dlyHighCut, 3800 },
                 { dlyMod, 30 }, { dlyPingPong, 1 }, { dlyMix, 30 }, { dlyToRev, 40 },
                 { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 65 }, { revDamping, 40 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 22 } } });
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 22 },
+                { conOn, 1 }, { conDrive, 45 }, { conChar, 50 }, { conWarmth, 35 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 50 }, { tapeBump, 50 }, { tapeWow, 10 }, { tapeFlutter, 8 } } });
 
         p.push_back ({ "Gilmour - Echoes", "Gilmour",
             U8("Armonías etéreas: ADT ancho, placa muy larga, eco a negra con puntillo."),
@@ -112,7 +127,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 1 }, { dlyFeedback, 30 }, { dlyLowCut, 400 }, { dlyHighCut, 4000 },
                 { dlyMod, 30 }, { dlyMix, 15 }, { dlyToRev, 50 },
                 { revOn, 1 }, { revPreDelay, 80 }, { revDecay, 85 }, { revDamping, 30 }, { revLowCut, 300 },
-                { revHighCut, 8000 }, { revWidth, 100 }, { revMix, 40 } } });
+                { revHighCut, 8000 }, { revWidth, 100 }, { revMix, 40 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 55 }, { conWarmth, 50 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 40 }, { tapeBump, 55 }, { tapeWow, 18 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Gilmour - High Hopes", "Gilmour",
             U8("Sonido de los 90: más brillo, reverb grande y eco sutil."),
@@ -125,7 +142,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 300 }, { dlyHighCut, 5000 },
                 { dlyMod, 10 }, { dlyMix, 16 }, { dlyToRev, 30 },
                 { revOn, 1 }, { revPreDelay, 70 }, { revDecay, 80 }, { revDamping, 35 }, { revLowCut, 250 },
-                { revHighCut, 9000 }, { revWidth, 100 }, { revMix, 30 } } });
+                { revHighCut, 9000 }, { revWidth, 100 }, { revMix, 30 },
+                { conOn, 1 }, { conDrive, 25 }, { conChar, 40 }, { conWarmth, 35 },
+                { tapeOn, 1 }, { tapeSpeed, 2 }, { tapeDrive, 30 }, { tapeBump, 45 }, { tapeWow, 5 }, { tapeFlutter, 5 } } });
 
         //=========================== WATERS ===================================
         p.push_back ({ "Waters - Comfortably Numb (estrofas)", "Waters",
@@ -140,7 +159,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 300 }, { dlyHighCut, 3500 },
                 { dlyMod, 15 }, { dlyMix, 15 }, { dlyToRev, 40 },
                 { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 55 }, { revDamping, 45 }, { revLowCut, 250 },
-                { revHighCut, 6500 }, { revWidth, 90 }, { revMix, 25 } } });
+                { revHighCut, 6500 }, { revWidth, 90 }, { revMix, 25 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 50 }, { conWarmth, 40 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 40 }, { tapeBump, 50 }, { tapeWow, 10 }, { tapeFlutter, 8 } } });
 
         p.push_back ({ "Waters - Brain Damage", "Waters",
             U8("Voz doblada y cercana con placa media, al estilo Dark Side."),
@@ -154,7 +175,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 5 }, { dlyFeedback, 15 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
                 { dlyMod, 10 }, { dlyMix, 8 },
                 { revOn, 1 }, { revPreDelay, 35 }, { revDecay, 60 }, { revDamping, 45 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 24 } } });
+                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 24 },
+                { conOn, 1 }, { conDrive, 40 }, { conChar, 70 }, { conWarmth, 40 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 45 }, { tapeBump, 50 }, { tapeWow, 12 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Waters - Another Brick in the Wall pt.2", "Waters",
             U8("Seca, doblada y al frente, con compresión firme y medios marcados."),
@@ -166,7 +189,9 @@ namespace
                 { compThresh, -26 }, { compRatio, 6 }, { compAttack, 4 }, { compRelease, 90 }, { compKnee, 4 }, { compMakeup, 7 },
                 { chrOn, 1 }, { satDrive, 25 }, { adtMix, 60 }, { adtTime, 12 }, { adtDepth, 20 }, { adtWidth, 80 },
                 { revOn, 1 }, { revPreDelay, 15 }, { revDecay, 30 }, { revDamping, 60 }, { revLowCut, 300 },
-                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 10 } } });
+                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 10 },
+                { conOn, 1 }, { conDrive, 40 }, { conChar, 55 }, { conWarmth, 30 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 45 }, { tapeBump, 45 }, { tapeWow, 8 }, { tapeFlutter, 8 } } });
 
         p.push_back ({ "Waters - Pigs (Three Different Ones)", "Waters",
             U8("Agresiva y con veneno: mucha compresión, saturación y slapback."),
@@ -180,7 +205,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 0 }, { dlyTime, 90 }, { dlyFeedback, 10 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
                 { dlyMod, 15 }, { dlyMix, 15 },
                 { revOn, 1 }, { revPreDelay, 10 }, { revDecay, 35 }, { revDamping, 55 }, { revLowCut, 300 },
-                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 12 } } });
+                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 12 },
+                { conOn, 1 }, { conDrive, 60 }, { conChar, 75 }, { conWarmth, 25 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 60 }, { tapeBump, 45 }, { tapeWow, 10 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Waters - Shine On You Crazy Diamond", "Waters",
             U8("Voz grande y lejana, ADT ancho, eco a negra dentro de una placa larga."),
@@ -193,7 +220,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 350 }, { dlyHighCut, 4000 },
                 { dlyMod, 20 }, { dlyMix, 18 }, { dlyToRev, 50 },
                 { revOn, 1 }, { revPreDelay, 60 }, { revDecay, 80 }, { revDamping, 40 }, { revLowCut, 250 },
-                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 35 } } });
+                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 35 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 60 }, { conWarmth, 45 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 40 }, { tapeBump, 55 }, { tapeWow, 15 }, { tapeFlutter, 10 } } });
 
         p.push_back ({ "Waters - Mother", "Waters",
             U8("Suave e íntima, compresión paralela y una sala pequeña."),
@@ -205,7 +234,9 @@ namespace
                 { compThresh, -22 }, { compRatio, 3 }, { compAttack, 15 }, { compRelease, 200 }, { compMakeup, 5 }, { compMix, 80 },
                 { chrOn, 1 }, { satDrive, 5 },
                 { revOn, 1 }, { revPreDelay, 25 }, { revDecay, 50 }, { revDamping, 50 }, { revLowCut, 250 },
-                { revHighCut, 7000 }, { revWidth, 80 }, { revMix, 16 } } });
+                { revHighCut, 7000 }, { revWidth, 80 }, { revMix, 16 },
+                { conOn, 1 }, { conDrive, 25 }, { conChar, 45 }, { conWarmth, 45 },
+                { tapeOn, 1 }, { tapeSpeed, 1 }, { tapeDrive, 35 }, { tapeBump, 50 }, { tapeWow, 10 }, { tapeFlutter, 8 } } });
 
         p.push_back ({ "Waters - The Final Cut", "Waters",
             U8("Del susurro al grito: compresión que sujeta la dinámica y reverb amplia."),
@@ -219,7 +250,9 @@ namespace
                 { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 20 }, { dlyLowCut, 300 }, { dlyHighCut, 4500 },
                 { dlyMod, 10 }, { dlyMix, 10 }, { dlyToRev, 30 },
                 { revOn, 1 }, { revPreDelay, 50 }, { revDecay, 70 }, { revDamping, 45 }, { revLowCut, 250 },
-                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 26 } } });
+                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 26 },
+                { conOn, 1 }, { conDrive, 35 }, { conChar, 50 }, { conWarmth, 35 },
+                { tapeOn, 1 }, { tapeSpeed, 2 }, { tapeDrive, 40 }, { tapeBump, 45 }, { tapeWow, 8 }, { tapeFlutter, 6 } } });
 
         //=========================== DOUBLER ==================================
         // Al final de la lista para no cambiar el número de programa de los presets anteriores

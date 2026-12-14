@@ -8,6 +8,8 @@
 #include "dsp/PlateReverb.h"
 #include "dsp/ScopeTap.h"
 #include "dsp/Doubler.h"
+#include "dsp/Console.h"
+#include "dsp/TapeMachine.h"
 #include "presets/PresetManager.h"
 
 class VocalDarkSideAudioProcessor : public juce::AudioProcessor
@@ -62,12 +64,14 @@ private:
     mv::Compressor comp;
     mv::Character character;
     mv::Doubler doubler;
+    mv::Console console;
+    mv::TapeMachine tape;
     mv::EchoDelay delay;
     mv::PlateReverb reverb;
 
     juce::AudioBuffer<float> work, delayWet, revIn, revWet;
     juce::SmoothedValue<float> inGainSm, outGainSm, dlyMixSm, revMixSm;
-    bool wasDelayOn = false, wasRevOn = false, wasChrOn = false, wasCompOn = false, wasDblOn = false;
+    bool wasDelayOn = false, wasRevOn = false, wasChrOn = false, wasCompOn = false, wasDblOn = false, wasConOn = false, wasTapeOn = false;
 
     std::atomic<float> outPeak { 0.0f }, inPeak { 0.0f };
 

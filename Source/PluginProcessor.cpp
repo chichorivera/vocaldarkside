@@ -51,6 +51,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     layout.add (fParam (inGain,  "Input",  gainRange, 0.0f, dbText));
     layout.add (fParam (outGain, "Output", gainRange, 0.0f, dbText));
 
+    // Consola y máquina de cinta (apagadas por defecto: los proyectos anteriores suenan igual)
+    layout.add (std::make_unique<APB> (juce::ParameterID { conOn, 1 }, "Console On", false));
+    layout.add (fParam (conDrive,  "Console Drive", pct, 35.0f, pctText));
+    layout.add (fParam (conChar,   "Console Character", pct, 30.0f, pctText));
+    layout.add (fParam (conWarmth, "Console Warmth", pct, 40.0f, pctText));
+
+    layout.add (std::make_unique<APB> (juce::ParameterID { tapeOn, 1 }, "Tape Machine On", false));
+    layout.add (std::make_unique<APC> (juce::ParameterID { tapeSpeed, 1 }, "Tape Speed",
+                                       juce::StringArray { "7.5", "15", "30" }, 1));
+    layout.add (fParam (tapeDrive,   "Tape Machine Drive", pct, 40.0f, pctText));
+    layout.add (fParam (tapeBump,    "Tape Head Bump", pct, 50.0f, pctText));
+    layout.add (fParam (tapeWow,     "Tape Wow", pct, 15.0f, pctText));
+    layout.add (fParam (tapeFlutter, "Tape Flutter", pct, 10.0f, pctText));
+
     // EQ
     layout.add (std::make_unique<APB> (juce::ParameterID { eqOn, 1 }, "EQ On", true));
     layout.add (fParam (hpfFreq, "HPF Freq", freqRange (20.0f, 500.0f, 100.0f), 80.0f, hzText));
@@ -164,6 +178,9 @@ void VocalDarkSideAudioProcessor::prepareToPlay (double sampleRate, int samplesP
     delay.prepare (sampleRate, n);
     reverb.prepare (sampleRate);
     doubler.prepare (sampleRate);
+    console.prepare (sampleRate, n);
+    tape.prepare (sampleRate);
+    setLatencySamples (tape.latencySamples());   // fija: la cinta siempre retrasa lo mismo
     inScope.prepare (sampleRate);
     outScope.prepare (sampleRate);
 
@@ -235,6 +252,16 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     inPeak.store (std::max (inPeak.load(), ip));
     inScope.push (L, R, n);
 
+    // 0) Consola / preamp (la voz entrando a la mesa)
+    const bool conActive = on (conOn);
+    if (conActive)
+    {
+        if (! wasConOn) console.reset();
+        console.set (p (conDrive), p (conChar), p (conWarmth));
+        console.process (L, R, n);
+    }
+    wasConOn = conActive;
+
     // 1) EQ
     if (on (eqOn))
     {
@@ -259,7 +286,14 @@ void VocalDarkSideAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer
     }
     wasCompOn = compActive;
 
-    // 3) Carácter: cinta + ADT
+    // 2b) Máquina de cinta (siempre pasa por su retardo fijo, encendida o no)
+    const bool tapeActive = on (tapeOn);
+    if (tapeActive && ! wasTapeOn) tape.reset();
+    tape.set ((int) p (tapeSpeed), p (tapeDrive), p (tapeBump), p (tapeWow), p (tapeFlutter));
+    tape.process (L, R, n, tapeActive);
+    wasTapeOn = tapeActive;
+
+    // 3) Carácter: saturación + ADT
     const bool chrActive = on (chrOn);
     if (chrActive)
     {
