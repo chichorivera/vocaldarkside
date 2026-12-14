@@ -1,0 +1,48 @@
+name: Build VocalDarkSide
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            name: mac
+          - os: windows-latest
+            name: windows
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Compilar
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Empaquetar (Mac, AU + VST3 universal, firma ad-hoc)
+        if: runner.os == 'macOS'
+        run: |
+          ART="build/VocalDarkSide_artefacts/Release"
+          mkdir -p dist
+          cp -R "$ART/AU/VocalDarkSide.component" dist/
+          cp -R "$ART/VST3/VocalDarkSide.vst3" dist/
+          codesign --force --deep --sign - dist/VocalDarkSide.component
+          codesign --force --deep --sign - dist/VocalDarkSide.vst3
+          lipo -info dist/VocalDarkSide.component/Contents/MacOS/VocalDarkSide
+          cd dist && zip -r -y ../VocalDarkSide-mac.zip .
+
+      - name: Empaquetar (Windows, VST3)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path build/VocalDarkSide_artefacts/Release/VST3/VocalDarkSide.vst3 -DestinationPath VocalDarkSide-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VocalDarkSide-${{ matrix.name }}
+          path: VocalDarkSide-${{ matrix.name }}.zip

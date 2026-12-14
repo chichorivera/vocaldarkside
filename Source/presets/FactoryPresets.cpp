@@ -1,0 +1,232 @@
+#include "FactoryPresets.h"
+#include "../Parameters.h"
+
+// Presets de partida inspirados en voces icónicas de Pink Floyd.
+// Son aproximaciones de oído y de prácticas de estudio de la época (placas EMT, eco de cinta,
+// doblaje real/ADT), no recreaciones exactas de las mezclas originales.
+// Ajusta el Threshold según el nivel de tu micrófono: es lo primero que cambia de una voz a otra.
+//
+// Índices de división del delay: 0=1/2, 1=1/4D, 2=1/4, 3=1/4T, 4=1/8D, 5=1/8, 6=1/8T, 7=1/16
+
+#define U8(x) juce::String (juce::CharPointer_UTF8 (x))
+
+namespace
+{
+    using namespace ParamID;
+    using V = std::vector<std::pair<juce::String, float>>;
+
+    std::vector<FactoryPreset> build()
+    {
+        std::vector<FactoryPreset> p;
+
+        //======================================================================
+        p.push_back ({ "Init", "Init",
+            U8("Punto de partida neutro: HPF, compresión suave, sin efectos."),
+            V {} });
+
+        //=========================== GILMOUR ==================================
+        p.push_back ({ "Gilmour - Comfortably Numb (coro)", "Gilmour",
+            U8("Coro amplio y doblado, eco que se funde en una placa larga."),
+            V {
+                { hpfFreq, 100 }, { lowFreq, 150 }, { lowGain, -1.0f },
+                { lmFreq, 400 }, { lmGain, -2.5f }, { lmQ, 1.2f },
+                { hmFreq, 3000 }, { hmGain, 2.5f }, { hmQ, 0.9f },
+                { highFreq, 10000 }, { highGain, 3.0f },
+                { compThresh, -20 }, { compRatio, 4 }, { compAttack, 8 }, { compRelease, 150 }, { compMakeup, 4 },
+                { chrOn, 1 }, { satDrive, 15 }, { adtMix, 45 }, { adtTime, 22 }, { adtDepth, 35 }, { adtWidth, 70 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 4 }, { dlyFeedback, 25 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
+                { dlyMod, 20 }, { dlyMix, 18 }, { dlyToRev, 40 },
+                { revOn, 1 }, { revPreDelay, 60 }, { revDecay, 75 }, { revDamping, 35 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 32 } } });
+
+        p.push_back ({ "Gilmour - Time", "Gilmour",
+            U8("Voz doblada con algo de grano de cinta y placa media."),
+            V {
+                { hpfFreq, 90 }, { lmFreq, 350 }, { lmGain, -2.0f }, { lmQ, 1.0f },
+                { hmFreq, 3500 }, { hmGain, 3.0f }, { hmQ, 1.0f },
+                { highFreq, 9000 }, { highGain, 2.5f },
+                { compThresh, -18 }, { compRatio, 3 }, { compAttack, 15 }, { compRelease, 200 }, { compMakeup, 3 },
+                { chrOn, 1 }, { satDrive, 25 }, { adtMix, 50 }, { adtTime, 18 }, { adtDepth, 30 }, { adtWidth, 60 },
+                { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 60 }, { revDamping, 45 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 25 } } });
+
+        p.push_back ({ "Gilmour - Money", "Gilmour",
+            U8("Seca y con pegada: compresión rápida, slapback corto, ADT."),
+            V {
+                { hpfFreq, 110 }, { lmFreq, 450 }, { lmGain, -3.0f }, { lmQ, 1.1f },
+                { hmFreq, 2200 }, { hmGain, 3.0f }, { hmQ, 1.0f },
+                { highFreq, 8000 }, { highGain, 2.0f },
+                { compThresh, -24 }, { compRatio, 5 }, { compAttack, 3 }, { compRelease, 80 }, { compKnee, 4 }, { compMakeup, 6 },
+                { chrOn, 1 }, { satDrive, 30 }, { adtMix, 40 }, { adtTime, 14 }, { adtDepth, 25 }, { adtWidth, 50 },
+                { dlyOn, 1 }, { dlySync, 0 }, { dlyTime, 110 }, { dlyFeedback, 5 }, { dlyLowCut, 200 }, { dlyHighCut, 4500 },
+                { dlyMod, 10 }, { dlyMix, 12 },
+                { revOn, 1 }, { revPreDelay, 20 }, { revDecay, 40 }, { revDamping, 50 }, { revLowCut, 300 },
+                { revHighCut, 6500 }, { revWidth, 80 }, { revMix, 14 } } });
+
+        p.push_back ({ "Gilmour - Us and Them", "Gilmour",
+            U8("Las repeticiones largas de eco de cinta. Delay a negra sincronizado al tempo."),
+            V {
+                { hpfFreq, 100 }, { lmFreq, 400 }, { lmGain, -1.5f },
+                { hmFreq, 3000 }, { hmGain, 2.0f }, { hmQ, 0.8f },
+                { highFreq, 10000 }, { highGain, 2.0f },
+                { compThresh, -20 }, { compRatio, 3 }, { compAttack, 12 }, { compRelease, 180 }, { compMakeup, 4 },
+                { chrOn, 1 }, { satDrive, 12 }, { adtMix, 30 }, { adtTime, 20 }, { adtDepth, 30 }, { adtWidth, 60 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 45 }, { dlyLowCut, 400 }, { dlyHighCut, 3500 },
+                { dlyMod, 25 }, { dlyPingPong, 1 }, { dlyMix, 35 }, { dlyToRev, 50 },
+                { revOn, 1 }, { revPreDelay, 50 }, { revDecay, 70 }, { revDamping, 40 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 25 } } });
+
+        p.push_back ({ "Gilmour - Wish You Were Here", "Gilmour",
+            U8("Íntima y cálida, casi seca, para acústica."),
+            V {
+                { hpfFreq, 80 }, { lowFreq, 180 }, { lowGain, 1.5f },
+                { lmFreq, 600 }, { lmGain, -1.5f }, { lmQ, 1.0f },
+                { hmFreq, 3200 }, { hmGain, 1.5f }, { hmQ, 0.9f },
+                { highFreq, 11000 }, { highGain, 2.0f },
+                { compThresh, -20 }, { compRatio, 3.5f }, { compAttack, 12 }, { compRelease, 160 }, { compMakeup, 4 }, { compMix, 85 },
+                { chrOn, 1 }, { satDrive, 10 },
+                { revOn, 1 }, { revPreDelay, 30 }, { revDecay, 45 }, { revDamping, 55 }, { revLowCut, 250 },
+                { revHighCut, 6000 }, { revWidth, 70 }, { revMix, 14 } } });
+
+        p.push_back ({ "Gilmour - Dogs", "Gilmour",
+            U8("Eco con mucha realimentación para las repeticiones al final de frase."),
+            V {
+                { hpfFreq, 100 }, { lmFreq, 400 }, { lmGain, -2.0f },
+                { hmFreq, 2800 }, { hmGain, 2.5f }, { hmQ, 1.0f },
+                { highFreq, 9500 }, { highGain, 2.0f },
+                { compThresh, -20 }, { compRatio, 4 }, { compAttack, 8 }, { compRelease, 140 }, { compMakeup, 5 },
+                { chrOn, 1 }, { satDrive, 20 }, { adtMix, 35 }, { adtTime, 20 }, { adtDepth, 30 }, { adtWidth, 65 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 55 }, { dlyLowCut, 350 }, { dlyHighCut, 3800 },
+                { dlyMod, 30 }, { dlyPingPong, 1 }, { dlyMix, 30 }, { dlyToRev, 40 },
+                { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 65 }, { revDamping, 40 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 100 }, { revMix, 22 } } });
+
+        p.push_back ({ "Gilmour - Echoes", "Gilmour",
+            U8("Armonías etéreas: ADT ancho, placa muy larga, eco a negra con puntillo."),
+            V {
+                { hpfFreq, 120 }, { lmFreq, 450 }, { lmGain, -2.0f },
+                { hmFreq, 3500 }, { hmGain, 1.5f },
+                { highFreq, 9000 }, { highGain, 3.0f },
+                { compThresh, -20 }, { compRatio, 3 }, { compAttack, 15 }, { compRelease, 220 }, { compMakeup, 4 },
+                { chrOn, 1 }, { satDrive, 10 }, { adtMix, 50 }, { adtTime, 25 }, { adtDepth, 45 }, { adtWidth, 90 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 1 }, { dlyFeedback, 30 }, { dlyLowCut, 400 }, { dlyHighCut, 4000 },
+                { dlyMod, 30 }, { dlyMix, 15 }, { dlyToRev, 50 },
+                { revOn, 1 }, { revPreDelay, 80 }, { revDecay, 85 }, { revDamping, 30 }, { revLowCut, 300 },
+                { revHighCut, 8000 }, { revWidth, 100 }, { revMix, 40 } } });
+
+        p.push_back ({ "Gilmour - High Hopes", "Gilmour",
+            U8("Sonido de los 90: más brillo, reverb grande y eco sutil."),
+            V {
+                { hpfFreq, 110 }, { lmFreq, 350 }, { lmGain, -2.0f },
+                { hmFreq, 4000 }, { hmGain, 2.0f }, { hmQ, 0.8f },
+                { highFreq, 12000 }, { highGain, 3.5f },
+                { compThresh, -22 }, { compRatio, 4 }, { compAttack, 10 }, { compRelease, 160 }, { compMakeup, 5 },
+                { chrOn, 1 }, { satDrive, 8 }, { adtMix, 25 }, { adtTime, 16 }, { adtDepth, 25 }, { adtWidth, 80 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 300 }, { dlyHighCut, 5000 },
+                { dlyMod, 10 }, { dlyMix, 16 }, { dlyToRev, 30 },
+                { revOn, 1 }, { revPreDelay, 70 }, { revDecay, 80 }, { revDamping, 35 }, { revLowCut, 250 },
+                { revHighCut, 9000 }, { revWidth, 100 }, { revMix, 30 } } });
+
+        //=========================== WATERS ===================================
+        p.push_back ({ "Waters - Comfortably Numb (estrofas)", "Waters",
+            U8("Voz grave y distante del \"médico\": medios presentes, eco y placa."),
+            V {
+                { hpfFreq, 90 }, { lowFreq, 200 }, { lowGain, 1.0f },
+                { lmFreq, 500 }, { lmGain, -2.0f },
+                { hmFreq, 2500 }, { hmGain, 3.0f }, { hmQ, 1.0f },
+                { highFreq, 12000 }, { highGain, 1.5f },
+                { compThresh, -22 }, { compRatio, 4 }, { compAttack, 5 }, { compRelease, 100 }, { compMakeup, 5 },
+                { chrOn, 1 }, { satDrive, 10 }, { adtMix, 20 }, { adtTime, 18 }, { adtDepth, 20 }, { adtWidth, 40 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 300 }, { dlyHighCut, 3500 },
+                { dlyMod, 15 }, { dlyMix, 15 }, { dlyToRev, 40 },
+                { revOn, 1 }, { revPreDelay, 40 }, { revDecay, 55 }, { revDamping, 45 }, { revLowCut, 250 },
+                { revHighCut, 6500 }, { revWidth, 90 }, { revMix, 25 } } });
+
+        p.push_back ({ "Waters - Brain Damage", "Waters",
+            U8("Voz doblada y cercana con placa media, al estilo Dark Side."),
+            V {
+                { hpfFreq, 90 }, { lowFreq, 160 }, { lowGain, 1.0f },
+                { lmFreq, 450 }, { lmGain, -2.0f },
+                { hmFreq, 2800 }, { hmGain, 2.5f },
+                { highFreq, 10000 }, { highGain, 2.0f },
+                { compThresh, -20 }, { compRatio, 4 }, { compAttack, 10 }, { compRelease, 140 }, { compMakeup, 4 },
+                { chrOn, 1 }, { satDrive, 15 }, { adtMix, 55 }, { adtTime, 20 }, { adtDepth, 30 }, { adtWidth, 75 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 5 }, { dlyFeedback, 15 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
+                { dlyMod, 10 }, { dlyMix, 8 },
+                { revOn, 1 }, { revPreDelay, 35 }, { revDecay, 60 }, { revDamping, 45 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 90 }, { revMix, 24 } } });
+
+        p.push_back ({ "Waters - Another Brick in the Wall pt.2", "Waters",
+            U8("Seca, doblada y al frente, con compresión firme y medios marcados."),
+            V {
+                { hpfFreq, 120 }, { hpfSteep, 1 },
+                { lmFreq, 400 }, { lmGain, -3.0f }, { lmQ, 1.2f },
+                { hmFreq, 2000 }, { hmGain, 3.5f }, { hmQ, 1.2f },
+                { highFreq, 9000 }, { highGain, 2.0f },
+                { compThresh, -26 }, { compRatio, 6 }, { compAttack, 4 }, { compRelease, 90 }, { compKnee, 4 }, { compMakeup, 7 },
+                { chrOn, 1 }, { satDrive, 25 }, { adtMix, 60 }, { adtTime, 12 }, { adtDepth, 20 }, { adtWidth, 80 },
+                { revOn, 1 }, { revPreDelay, 15 }, { revDecay, 30 }, { revDamping, 60 }, { revLowCut, 300 },
+                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 10 } } });
+
+        p.push_back ({ "Waters - Pigs (Three Different Ones)", "Waters",
+            U8("Agresiva y con veneno: mucha compresión, saturación y slapback."),
+            V {
+                { hpfFreq, 150 }, { hpfSteep, 1 },
+                { lmFreq, 350 }, { lmGain, -4.0f }, { lmQ, 1.0f },
+                { hmFreq, 1800 }, { hmGain, 5.0f }, { hmQ, 1.4f },
+                { highFreq, 8000 }, { highGain, 1.0f },
+                { compThresh, -28 }, { compRatio, 8 }, { compAttack, 2 }, { compRelease, 70 }, { compKnee, 3 }, { compMakeup, 9 },
+                { chrOn, 1 }, { satDrive, 55 }, { adtMix, 30 }, { adtTime, 12 }, { adtDepth, 20 }, { adtWidth, 60 },
+                { dlyOn, 1 }, { dlySync, 0 }, { dlyTime, 90 }, { dlyFeedback, 10 }, { dlyLowCut, 300 }, { dlyHighCut, 4000 },
+                { dlyMod, 15 }, { dlyMix, 15 },
+                { revOn, 1 }, { revPreDelay, 10 }, { revDecay, 35 }, { revDamping, 55 }, { revLowCut, 300 },
+                { revHighCut, 6000 }, { revWidth, 80 }, { revMix, 12 } } });
+
+        p.push_back ({ "Waters - Shine On You Crazy Diamond", "Waters",
+            U8("Voz grande y lejana, ADT ancho, eco a negra dentro de una placa larga."),
+            V {
+                { hpfFreq, 100 }, { lmFreq, 500 }, { lmGain, -2.0f },
+                { hmFreq, 3000 }, { hmGain, 2.0f },
+                { highFreq, 10000 }, { highGain, 2.5f },
+                { compThresh, -20 }, { compRatio, 3.5f }, { compAttack, 10 }, { compRelease, 180 }, { compMakeup, 4 },
+                { chrOn, 1 }, { satDrive, 12 }, { adtMix, 45 }, { adtTime, 22 }, { adtDepth, 35 }, { adtWidth, 90 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 30 }, { dlyLowCut, 350 }, { dlyHighCut, 4000 },
+                { dlyMod, 20 }, { dlyMix, 18 }, { dlyToRev, 50 },
+                { revOn, 1 }, { revPreDelay, 60 }, { revDecay, 80 }, { revDamping, 40 }, { revLowCut, 250 },
+                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 35 } } });
+
+        p.push_back ({ "Waters - Mother", "Waters",
+            U8("Suave e íntima, compresión paralela y una sala pequeña."),
+            V {
+                { hpfFreq, 80 }, { lowFreq, 200 }, { lowGain, 1.0f },
+                { lmFreq, 700 }, { lmGain, -1.0f },
+                { hmFreq, 3000 }, { hmGain, 1.0f },
+                { highFreq, 12000 }, { highGain, 2.5f },
+                { compThresh, -22 }, { compRatio, 3 }, { compAttack, 15 }, { compRelease, 200 }, { compMakeup, 5 }, { compMix, 80 },
+                { chrOn, 1 }, { satDrive, 5 },
+                { revOn, 1 }, { revPreDelay, 25 }, { revDecay, 50 }, { revDamping, 50 }, { revLowCut, 250 },
+                { revHighCut, 7000 }, { revWidth, 80 }, { revMix, 16 } } });
+
+        p.push_back ({ "Waters - The Final Cut", "Waters",
+            U8("Del susurro al grito: compresión que sujeta la dinámica y reverb amplia."),
+            V {
+                { hpfFreq, 90 }, { lowFreq, 180 }, { lowGain, 0.5f },
+                { lmFreq, 450 }, { lmGain, -1.5f },
+                { hmFreq, 3500 }, { hmGain, 2.0f },
+                { highFreq, 12000 }, { highGain, 3.0f },
+                { compThresh, -24 }, { compRatio, 4 }, { compAttack, 10 }, { compRelease, 180 }, { compMakeup, 6 },
+                { chrOn, 1 }, { satDrive, 8 },
+                { dlyOn, 1 }, { dlySync, 1 }, { dlyDiv, 2 }, { dlyFeedback, 20 }, { dlyLowCut, 300 }, { dlyHighCut, 4500 },
+                { dlyMod, 10 }, { dlyMix, 10 }, { dlyToRev, 30 },
+                { revOn, 1 }, { revPreDelay, 50 }, { revDecay, 70 }, { revDamping, 45 }, { revLowCut, 250 },
+                { revHighCut, 7500 }, { revWidth, 100 }, { revMix, 26 } } });
+
+        return p;
+    }
+}
+
+const std::vector<FactoryPreset>& FactoryPresets::all()
+{
+    static const std::vector<FactoryPreset> presets = build();
+    return presets;
+}

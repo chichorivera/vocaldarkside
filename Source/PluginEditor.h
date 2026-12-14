@@ -1,0 +1,48 @@
+#pragma once
+#include "PluginProcessor.h"
+#include "ui/MoonLookAndFeel.h"
+#include "ui/Widgets.h"
+
+class VocalDarkSideAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit VocalDarkSideAudioProcessorEditor (VocalDarkSideAudioProcessor&);
+    ~VocalDarkSideAudioProcessorEditor() override;
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+private:
+    void timerCallback() override;
+    void refreshPresetList();
+    void showSaveDialog();
+    void confirmDelete();
+
+    Knob* knob (Section& s, const char* id, const juce::String& title, int col, int row);
+
+    VocalDarkSideAudioProcessor& proc;
+    MoonLookAndFeel lnf;
+
+    // Cabecera
+    juce::ComboBox presetBox;
+    juce::TextButton prevButton { "<" }, nextButton { ">" }, saveButton { "GUARDAR" }, deleteButton { "BORRAR" };
+    juce::Label notesLabel;
+    std::unique_ptr<Knob> inKnob, outKnob;
+    LevelMeter inMeter, outMeter;
+
+    // Secciones
+    Section eqSection  { "EQ", Theme::eq, 5, 3 };
+    Section compSection { "COMPRESSOR", Theme::comp, 3, 3 };
+    Section chrSection { "TAPE / ADT", Theme::chr, 2, 3 };
+    Section dlySection { "ECHO", Theme::delay, 3, 3 };
+    Section revSection { "PLATE", Theme::reverb, 3, 3 };
+
+    std::vector<std::unique_ptr<juce::Component>> owned;
+    Knob* delayTimeKnob = nullptr;
+    DivisionCell* divisionCell = nullptr;
+    GainReductionMeter grMeter;
+
+    juce::String shownPreset;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VocalDarkSideAudioProcessorEditor)
+};

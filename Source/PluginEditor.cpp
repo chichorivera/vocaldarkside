@@ -1,0 +1,291 @@
+#include "PluginEditor.h"
+
+using namespace ParamID;
+
+namespace
+{
+    constexpr int editorW = 1196, editorH = 462;
+    constexpr int headerH = 92;
+}
+
+Knob* VocalDarkSideAudioProcessorEditor::knob (Section& s, const char* id, const juce::String& title, int col, int row)
+{
+    auto k = std::make_unique<Knob> (proc.apvts, id, title, s.accent);
+    auto* raw = k.get();
+    s.add (raw, col, row);
+    owned.push_back (std::move (k));
+    return raw;
+}
+
+VocalDarkSideAudioProcessorEditor::VocalDarkSideAudioProcessorEditor (VocalDarkSideAudioProcessor& p)
+    : AudioProcessorEditor (&p), proc (p)
+{
+    setLookAndFeel (&lnf);
+    auto& st = proc.apvts;
+
+    auto addToggle = [this, &st] (Section& s, const char* id, const juce::String& text) -> Toggle*
+    {
+        auto t = std::make_unique<Toggle> (st, id, text, s.accent);
+        auto* raw = t.get();
+        owned.push_back (std::move (t));
+        return raw;
+    };
+
+    //------------------------------------------------------------------ EQ
+    eqSection.setPowerToggle (addToggle (eqSection, eqOn, {}));
+    knob (eqSection, hpfFreq, "HPF", 0, 0);
+    eqSection.add (addToggle (eqSection, hpfSteep, "24 dB"), 0, 1);
+    knob (eqSection, lowFreq,  "Low Hz", 1, 0);
+    knob (eqSection, lowGain,  "Low dB", 1, 1);
+    knob (eqSection, lmFreq,   "Lo-Mid Hz", 2, 0);
+    knob (eqSection, lmGain,   "Lo-Mid dB", 2, 1);
+    knob (eqSection, lmQ,      "Lo-Mid Q",  2, 2);
+    knob (eqSection, hmFreq,   "Hi-Mid Hz", 3, 0);
+    knob (eqSection, hmGain,   "Hi-Mid dB", 3, 1);
+    knob (eqSection, hmQ,      "Hi-Mid Q",  3, 2);
+    knob (eqSection, highFreq, "Air Hz", 4, 0);
+    knob (eqSection, highGain, "Air dB", 4, 1);
+
+    //------------------------------------------------------------------ Compresor
+    compSection.setPowerToggle (addToggle (compSection, compOn, {}));
+    knob (compSection, compThresh,  "Thresh",  0, 0);
+    knob (compSection, compRatio,   "Ratio",   1, 0);
+    knob (compSection, compKnee,    "Knee",    2, 0);
+    knob (compSection, compAttack,  "Attack",  0, 1);
+    knob (compSection, compRelease, "Release", 1, 1);
+    knob (compSection, compMakeup,  "Makeup",  2, 1);
+    knob (compSection, compMix,     "Mix",     0, 2);
+    compSection.add (&grMeter, 1, 2, 2, 1);
+
+    //------------------------------------------------------------------ Carácter
+    chrSection.setPowerToggle (addToggle (chrSection, chrOn, {}));
+    knob (chrSection, satDrive, "Tape",    0, 0);
+    knob (chrSection, adtMix,   "ADT Mix", 1, 0);
+    knob (chrSection, adtTime,  "ADT Time", 0, 1);
+    knob (chrSection, adtDepth, "Drift",   1, 1);
+    knob (chrSection, adtWidth, "Width",   0, 2);
+
+    //------------------------------------------------------------------ Delay
+    dlySection.setPowerToggle (addToggle (dlySection, dlyOn, {}));
+    delayTimeKnob = knob (dlySection, dlyTime, "Time", 0, 0);
+
+    auto divCell = std::make_unique<DivisionCell> (st, dlyDiv, dlySync, dlySection.accent);
+    divisionCell = divCell.get();
+    dlySection.add (divisionCell, 1, 0);
+    owned.push_back (std::move (divCell));
+
+    knob (dlySection, dlyFeedback, "Feedback", 2, 0);
+    knob (dlySection, dlyLowCut,   "Low Cut",  0, 1);
+    knob (dlySection, dlyHighCut,  "High Cut", 1, 1);
+    knob (dlySection, dlyMod,      "Wow",      2, 1);
+    knob (dlySection, dlyMix,      "Mix",      0, 2);
+    knob (dlySection, dlyToRev,    "> Plate",  1, 2);
+    dlySection.add (addToggle (dlySection, dlyPingPong, "PING PONG"), 2, 2);
+
+    //------------------------------------------------------------------ Reverb
+    revSection.setPowerToggle (addToggle (revSection, revOn, {}));
+    knob (revSection, revPreDelay, "Pre-Delay", 0, 0);
+    knob (revSection, revDecay,    "Decay",     1, 0);
+    knob (revSection, revDamping,  "Damping",   2, 0);
+    knob (revSection, revLowCut,   "Low Cut",   0, 1);
+    knob (revSection, revHighCut,  "High Cut",  1, 1);
+    knob (revSection, revWidth,    "Width",     2, 1);
+    knob (revSection, revMix,      "Mix",       0, 2);
+
+    for (auto* s : { &eqSection, &compSection, &chrSection, &dlySection, &revSection })
+        addAndMakeVisible (s);
+
+    //------------------------------------------------------------------ Cabecera
+    inKnob  = std::make_unique<Knob> (st, inGain,  "Input",  Theme::moon);
+    outKnob = std::make_unique<Knob> (st, outGain, "Output", Theme::moon);
+    addAndMakeVisible (*inKnob);
+    addAndMakeVisible (*outKnob);
+    addAndMakeVisible (inMeter);
+    addAndMakeVisible (outMeter);
+
+    presetBox.setTextWhenNothingSelected ("Sin preset");
+    presetBox.onChange = [this]
+    {
+        const int id = presetBox.getSelectedId();
+        if (id > 0) proc.presets.loadByIndex (id - 1);
+    };
+    prevButton.onClick = [this] { proc.presets.loadPrevious(); };
+    nextButton.onClick = [this] { proc.presets.loadNext(); };
+    saveButton.onClick = [this] { showSaveDialog(); };
+    deleteButton.onClick = [this] { confirmDelete(); };
+    for (auto* c : std::initializer_list<juce::Component*> { &presetBox, &prevButton, &nextButton, &saveButton, &deleteButton })
+        addAndMakeVisible (c);
+
+    notesLabel.setFont (juce::FontOptions (12.5f).withStyle ("Italic"));
+    notesLabel.setColour (juce::Label::textColourId, Theme::textDim);
+    addAndMakeVisible (notesLabel);
+
+    refreshPresetList();
+    setSize (editorW, editorH);
+    startTimerHz (30);
+}
+
+VocalDarkSideAudioProcessorEditor::~VocalDarkSideAudioProcessorEditor()
+{
+    stopTimer();
+    setLookAndFeel (nullptr);
+}
+
+//==============================================================================
+void VocalDarkSideAudioProcessorEditor::refreshPresetList()
+{
+    presetBox.clear (juce::dontSendNotification);
+    const auto& factory = FactoryPresets::all();
+
+    juce::String lastCategory;
+    for (int i = 0; i < (int) factory.size(); ++i)
+    {
+        const auto& f = factory[(size_t) i];
+        if (f.category != lastCategory && f.category != "Init")
+            presetBox.addSectionHeading (f.category.toUpperCase());
+        lastCategory = f.category;
+        presetBox.addItem (f.name, i + 1);
+    }
+
+    const auto users = proc.presets.getUserPresets();
+    if (! users.isEmpty())
+    {
+        presetBox.addSectionHeading ("USUARIO");
+        for (int i = 0; i < users.size(); ++i)
+            presetBox.addItem (users[i].getFileNameWithoutExtension(), (int) factory.size() + i + 1);
+    }
+
+    shownPreset = {};   // fuerza actualizar la selección en el próximo tick
+    timerCallback();
+}
+
+void VocalDarkSideAudioProcessorEditor::showSaveDialog()
+{
+    auto* w = new juce::AlertWindow ("Guardar preset", "Nombre del preset:", juce::MessageBoxIconType::NoIcon, this);
+    w->setLookAndFeel (&lnf);
+    w->addTextEditor ("name", proc.presets.isCurrentUserPreset() ? proc.presets.getCurrentName() : juce::String());
+    w->addButton ("Guardar", 1, juce::KeyPress (juce::KeyPress::returnKey));
+    w->addButton ("Cancelar", 0, juce::KeyPress (juce::KeyPress::escapeKey));
+
+    juce::Component::SafePointer<VocalDarkSideAudioProcessorEditor> safe (this);
+    w->enterModalState (true, juce::ModalCallbackFunction::create ([safe, w] (int result)
+    {
+        if (result != 1 || safe == nullptr) return;
+        const auto name = w->getTextEditorContents ("name").trim();
+        if (name.isEmpty()) return;
+        if (safe->proc.presets.saveUser (name))
+            safe->refreshPresetList();
+    }), true);
+}
+
+void VocalDarkSideAudioProcessorEditor::confirmDelete()
+{
+    if (! proc.presets.isCurrentUserPreset())
+        return;
+
+    const auto name = proc.presets.getCurrentName();
+    juce::Component::SafePointer<VocalDarkSideAudioProcessorEditor> safe (this);
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::WarningIcon)
+                                      .withTitle ("Borrar preset")
+                                      .withMessage (juce::String (juce::CharPointer_UTF8 ("\xc2\xbf" "Borrar el preset \"")) + name + "\"?")
+                                      .withButton ("Borrar")
+                                      .withButton ("Cancelar")
+                                      .withAssociatedComponent (this),
+                                  [safe, name] (int result)
+                                  {
+                                      if (result == 1 && safe != nullptr && safe->proc.presets.deleteUser (name))
+                                          safe->refreshPresetList();
+                                  });
+}
+
+void VocalDarkSideAudioProcessorEditor::timerCallback()
+{
+    grMeter.setValue (proc.getGainReductionDb());
+    inMeter.setPeak (proc.getInputPeak());
+    outMeter.setPeak (proc.getOutputPeak());
+
+    // Con SYNC activo manda la división; sin SYNC, el tiempo en ms
+    const bool sync = proc.apvts.getRawParameterValue (dlySync)->load() > 0.5f;
+    if (delayTimeKnob != nullptr && delayTimeKnob->slider.isEnabled() == sync)
+    {
+        delayTimeKnob->slider.setEnabled (! sync);
+        delayTimeKnob->setAlpha (sync ? 0.45f : 1.0f);
+        divisionCell->box.setEnabled (sync);
+        divisionCell->box.setAlpha (sync ? 1.0f : 0.45f);
+    }
+
+    // Si el host o los botones cambiaron el preset, reflejarlo
+    const auto current = proc.presets.getCurrentName();
+    if (current != shownPreset)
+    {
+        shownPreset = current;
+        const int idx = proc.presets.getCurrentIndex();
+        if (idx >= 0) presetBox.setSelectedId (idx + 1, juce::dontSendNotification);
+        else          presetBox.setText (current, juce::dontSendNotification);
+        notesLabel.setText (proc.presets.getCurrentNotes(), juce::dontSendNotification);
+        deleteButton.setEnabled (proc.presets.isCurrentUserPreset());
+    }
+}
+
+//==============================================================================
+void VocalDarkSideAudioProcessorEditor::paint (juce::Graphics& g)
+{
+    g.fillAll (Theme::bg);
+
+    // Halo de "luna" detrás del título
+    g.setGradientFill (juce::ColourGradient (Theme::moon.withAlpha (0.10f), 46.0f, 44.0f,
+                                             Theme::moon.withAlpha (0.0f), 150.0f, 44.0f, true));
+    g.fillEllipse (-60.0f, -60.0f, 210.0f, 210.0f);
+    g.setColour (Theme::moon);
+    g.fillEllipse (22.0f, 22.0f, 46.0f, 46.0f);
+    g.setColour (Theme::bg);
+    g.fillEllipse (34.0f, 16.0f, 44.0f, 44.0f);   // creciente
+
+    g.setColour (Theme::text);
+    g.setFont (juce::FontOptions (24.0f, juce::Font::bold));
+    g.drawFittedText ("VOCALDARKSIDE", 84, 20, 206, 32, juce::Justification::centredLeft, 1, 0.75f);
+    g.setColour (Theme::textDim);
+    g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+    g.drawText ("V O C A L   S T R I P", 86, 52, 200, 16, juce::Justification::centredLeft);
+
+    g.setColour (Theme::panelEdge);
+    g.drawHorizontalLine (headerH - 4, 14.0f, (float) getWidth() - 14.0f);
+
+    g.setColour (Theme::textDim.withAlpha (0.6f));
+    g.setFont (juce::FontOptions (10.5f));
+    g.drawText ("VocalDarkSide 1.0  -  jjrc.dev", getLocalBounds().removeFromBottom (18).reduced (16, 0),
+                juce::Justification::centredRight);
+}
+
+void VocalDarkSideAudioProcessorEditor::resized()
+{
+    // Cabecera: navegador de presets al centro, entrada/salida a la derecha
+    auto header = juce::Rectangle<int> (300, 16, 520, 30);
+    prevButton.setBounds (header.removeFromLeft (30));
+    header.removeFromLeft (6);
+    deleteButton.setBounds (header.removeFromRight (74));
+    header.removeFromRight (6);
+    saveButton.setBounds (header.removeFromRight (80));
+    header.removeFromRight (6);
+    nextButton.setBounds (header.removeFromRight (30));
+    header.removeFromRight (6);
+    presetBox.setBounds (header);
+    notesLabel.setBounds (300, 50, 560, 22);
+
+    const int right = getWidth() - 16;
+    outMeter.setBounds (right - 10, 16, 10, 64);
+    outKnob->setBounds (right - 82, 8, 70, 80);
+    inMeter.setBounds (right - 98, 16, 10, 64);
+    inKnob->setBounds (right - 170, 8, 70, 80);
+
+    // Secciones
+    const int top = headerH + 4, h = getHeight() - top - 22;
+    int x = 14;
+    auto place = [&] (Section& s, int w) { s.setBounds (x, top, w, h); x += w + 10; };
+    place (eqSection, 336);
+    place (compSection, 208);
+    place (chrSection, 144);
+    place (dlySection, 232);
+    place (revSection, getWidth() - 14 - x);
+}
