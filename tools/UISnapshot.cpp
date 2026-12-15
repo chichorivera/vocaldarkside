@@ -2,6 +2,7 @@
 // Uso: VocalDarkSideUISnap <dir salida> [ancho para la captura sin scroll]
 // Antes de cada captura pasa una voz sintética por el plugin para que la cabecera muestre la forma de onda.
 #include "../Source/PluginProcessor.h"
+#include "../Source/PluginEditor.h"
 #include <juce_gui_basics/juce_gui_basics.h>
 
 static void feedSyntheticVoice (VocalDarkSideAudioProcessor& proc, double seconds)
@@ -31,6 +32,53 @@ static void feedSyntheticVoice (VocalDarkSideAudioProcessor& proc, double second
         }
         proc.processBlock (buf, midi);
     }
+}
+
+template <typename T>
+static T* findChild (juce::Component& c)
+{
+    if (auto* t = dynamic_cast<T*> (&c)) return t;
+    for (auto* ch : c.getChildren())
+        if (auto* t = findChild<T> (*ch)) return t;
+    return nullptr;
+}
+
+// Arrastra sobre el visor estéreo del doubler y comprueba que mueve la Separación
+static bool testSpreadDrag (VocalDarkSideAudioProcessor& proc)
+{
+    proc.setCurrentProgram (0);
+    std::unique_ptr<juce::AudioProcessorEditor> ed (proc.createEditor());
+    ed->setVisible (true);
+    auto* view = findChild<StereoSpreadView> (*ed);
+    if (view == nullptr) { std::printf ("visor estéreo no encontrado\n"); return false; }
+
+    auto src = juce::Desktop::getInstance().getMainMouseSource();
+    const auto now = juce::Time::getCurrentTime();
+    auto ev = [&] (float x, int clicks = 1)
+    {
+        const juce::Point<float> pos (x, (float) view->getHeight() * 0.5f);
+        return juce::MouseEvent (src, pos, juce::ModifierKeys::leftButtonModifier, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                                 view, view, now, pos, now, clicks, false);
+    };
+    auto sep = [&] { return proc.apvts.getRawParameterValue (ParamID::dblSep)->load(); };
+
+    // La pista va de x+26 a w-26 (6 de margen + 20); centro en w/2
+    const float w = (float) view->getWidth(), mid = w * 0.5f, half = (w - 52.0f) * 0.5f;
+    view->mouseDown (ev (mid + half * 0.1f));
+    view->mouseDrag (ev (mid + half * 0.5f));
+    view->mouseUp (ev (mid + half * 0.5f));
+    juce::MessageManager::getInstance()->runDispatchLoopUntil (50);
+    const float a = sep();
+    view->mouseDown (ev (mid - half * 1.3f));   // fuera de la pista a la izquierda: tope en 100
+    view->mouseUp (ev (mid - half * 1.3f));
+    const float b = sep();
+    view->mouseDoubleClick (ev (mid, 2));
+    const float c = sep();
+    const float def = proc.apvts.getParameter (ParamID::dblSep)->convertFrom0to1 (proc.apvts.getParameter (ParamID::dblSep)->getDefaultValue());
+    const bool ok = std::abs (a - 50.0f) < 1.5f && std::abs (b - 100.0f) < 0.01f && std::abs (c - def) < 0.01f;
+    std::printf ("Arrastre en el visor estéreo: 50%% -> %.1f, borde -> %.1f, doble clic -> %.1f (defecto %.1f): %s\n",
+                 a, b, c, def, ok ? "OK" : "FALLA");
+    return ok;
 }
 
 int main (int argc, char** argv)
@@ -63,5 +111,5 @@ int main (int argc, char** argv)
             std::printf ("%s\n", fw.getFullPathName().toRawUTF8());
         }
     }
-    return 0;
+    return testSpreadDrag (proc) ? 0 : 1;
 }

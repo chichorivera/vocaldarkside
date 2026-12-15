@@ -296,11 +296,26 @@ private:
 
 // Posición estéreo del doubler: la voz original al centro y las dos voces dobladas a cada lado,
 // según la separación. Con separación 0 (o el módulo apagado) no aparece ninguna voz extra.
-class StereoSpreadView : public juce::Component
+class StereoSpreadView : public juce::Component, public juce::SettableTooltipClient
 {
 public:
+    // Se puede arrastrar: la distancia al centro fija la Separación (doble clic vuelve al valor por defecto)
     StereoSpreadView (APVTS& state, const char* onId, const char* sepId, juce::Colour c)
-        : enabled (state.getRawParameterValue (onId)), separation (state.getRawParameterValue (sepId)), accent (c) {}
+        : enabled (state.getRawParameterValue (onId)), separation (state.getRawParameterValue (sepId)), accent (c),
+          sepParam (*state.getParameter (sepId)),
+          attachment (sepParam, [this] (float) { refresh(); })
+    {
+        setMouseCursor (juce::MouseCursor::LeftRightResizeCursor);
+        setTooltip ("Arrastra para abrir o cerrar las voces");
+    }
+
+    void mouseDown (const juce::MouseEvent& e) override { attachment.beginGesture(); setFromX (e.position.x); }
+    void mouseDrag (const juce::MouseEvent& e) override { setFromX (e.position.x); }
+    void mouseUp (const juce::MouseEvent&) override     { attachment.endGesture(); }
+    void mouseDoubleClick (const juce::MouseEvent&) override
+    {
+        attachment.setValueAsCompleteGesture (sepParam.convertFrom0to1 (sepParam.getDefaultValue()));
+    }
 
     void refresh()
     {
@@ -318,7 +333,8 @@ public:
 
         auto line = r.removeFromTop (22.0f);
         const float y = line.getCentreY();
-        const float left = line.getX() + 20.0f, right = line.getRight() - 20.0f, mid = (left + right) * 0.5f;
+        const auto [left, right] = trackRange();
+        const float mid = (left + right) * 0.5f;
         g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
         g.drawText ("L", juce::Rectangle<float> (line.getX(), y - 7.0f, 10.0f, 14.0f), juce::Justification::centred);
         g.drawText ("R", juce::Rectangle<float> (line.getRight() - 10.0f, y - 7.0f, 10.0f, 14.0f), juce::Justification::centred);
@@ -335,29 +351,52 @@ public:
         // Voces dobladas: aparecen en el primer cuarto del recorrido y se abren hasta los extremos
         const float sep = juce::jlimit (0.0f, 1.0f, shownSep / 100.0f);
         const float amount = shownOn > 0.5f ? juce::jmin (1.0f, sep / 0.25f) : 0.0f;
-        if (amount > 0.0f)
+        const float half = (right - left) * 0.5f;
+        for (float side : { -1.0f, 1.0f })
         {
-            const float half = (right - left) * 0.5f;
-            g.setColour (accent.withAlpha (amount));
-            for (float side : { -1.0f, 1.0f })
+            const float x = mid + side * sep * half;
+            if (amount > 0.0f)
             {
-                const float x = mid + side * sep * half;
+                g.setColour (accent.withAlpha (juce::jmax (0.35f, amount)));
                 g.fillEllipse (x - 5.0f, y - 5.0f, 10.0f, 10.0f);
+            }
+            else if (sep > 0.0f)
+            {
+                // Apagado o casi sin separación: solo el contorno, para ver dónde quedarán las voces
+                g.setColour (accent.withAlpha (0.45f));
+                g.drawEllipse (x - 4.5f, y - 4.5f, 9.0f, 9.0f, 1.2f);
             }
         }
 
         g.setColour (ink);
         g.setFont (juce::FontOptions (12.0f));
-        const juce::String label = amount <= 0.0f ? juce::String ("sin doblar")
+        const juce::String label = shownOn <= 0.5f ? juce::String ("apagado")
+                                 : amount <= 0.0f ? juce::String ("sin doblar")
                                  : sep >= 0.995f ? juce::String ("L / R")
                                                  : juce::String (juce::roundToInt (sep * 100.0f)) + " %";
         g.drawText (label, r.removeFromTop (18.0f), juce::Justification::centred);
     }
 
 private:
+    std::pair<float, float> trackRange() const
+    {
+        const auto r = getLocalBounds().toFloat().reduced (6.0f, 4.0f);
+        return { r.getX() + 20.0f, r.getRight() - 20.0f };
+    }
+
+    void setFromX (float x)
+    {
+        const auto [left, right] = trackRange();
+        const float mid = (left + right) * 0.5f, half = juce::jmax (1.0f, (right - left) * 0.5f);
+        const float sep = juce::jlimit (0.0f, 100.0f, std::abs (x - mid) / half * 100.0f);
+        attachment.setValueAsPartOfGesture (sep);
+    }
+
     std::atomic<float>* enabled;
     std::atomic<float>* separation;
     juce::Colour accent;
+    juce::RangedAudioParameter& sepParam;
+    juce::ParameterAttachment attachment;
     float shownOn = -1.0f, shownSep = -1.0f;
 };
 

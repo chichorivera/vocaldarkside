@@ -52,6 +52,7 @@ private:
     TapeReels reels;
     uint32_t lastBlockCount = 0;
     std::unique_ptr<StereoSpreadView> spreadView;
+    juce::TooltipWindow tooltips { this, 700 };
 
     juce::String shownPreset;
 

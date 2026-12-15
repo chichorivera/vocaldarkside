@@ -7,7 +7,7 @@ set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Mac architectures")
 # Windows: runtime de Visual C++ incluido en el plugin (no hace falta instalar el Redistributable)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(VocalDarkSide VERSION 1.4.1 LANGUAGES C CXX)
+project(VocalDarkSide VERSION 1.4.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
